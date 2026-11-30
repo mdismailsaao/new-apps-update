@@ -1,93 +1,1181 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123c70"><title>Smart Samity Banking</title>
-<style>
-:root{--navy:#123c70;--blue:#1769aa;--cyan:#eaf4ff;--bg:#f3f6fb;--ink:#17243a;--muted:#64748b;--line:#e1e8f0;--green:#16845b;--red:#c24141}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink)}
-header{background:linear-gradient(120deg,#102f58,#1769aa);color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:24px;font-weight:800}.brand h1{font-size:19px;margin:0}.brand small{opacity:.8}
-header button{background:#fff;color:var(--navy);border:0;border-radius:9px;padding:9px 13px;font-weight:700}
-.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 80px)}aside{background:#fff;border-right:1px solid var(--line);padding:16px 12px}
-.navbtn{display:flex;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:9px;margin:3px 0;color:#334155;font-size:14px;cursor:pointer}.navbtn:hover,.navbtn.active{background:var(--cyan);color:var(--navy);font-weight:700}
-main{padding:24px;max-width:1400px;width:100%;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.pagehead h2{margin:0;font-size:23px}.muted{color:var(--muted);font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #17243a08}.card .label{font-size:13px;color:var(--muted)}.card .value{font-size:25px;font-weight:800;margin-top:8px;color:var(--navy)}
-.panel{margin-bottom:16px}.panel h3{margin:0 0 14px;font-size:17px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{display:block;font-size:13px;font-weight:650;margin:0 0 6px;color:#34445b}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cfd9e5;border-radius:8px;background:#fff;font:inherit;color:var(--ink);margin-bottom:13px}textarea{min-height:76px;resize:vertical}
-button,.btn{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;font:inherit}.btn.secondary,button.secondary{background:#e8eef6;color:#203c5c}.btn.danger{background:#fff0f0;color:var(--red)}.btn.success{background:var(--green)}.actions{display:flex;gap:8px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f7f9fc;color:#526176}td .btn{padding:5px 8px;font-size:12px}
-.tablewrap{overflow:auto}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ff;color:#17558c;font-size:11px;font-weight:700}.notice{padding:12px;border-radius:9px;background:#fff8e7;color:#76551a;font-size:13px;margin-bottom:15px}
-.hidden{display:none!important}.loginbox{max-width:470px;margin:7vh auto;padding:26px}.loginbox h2{margin-top:0}.foot{font-size:12px;color:var(--muted);margin-top:15px;line-height:1.6}.search{max-width:260px}
-@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;gap:4px;border-right:0;border-bottom:1px solid var(--line);padding:8px}.navbtn{white-space:nowrap;width:auto;margin:0}main{padding:15px}}
-@media(max-width:540px){.cards,.grid2{grid-template-columns:1fr}.card .value{font-size:22px}header{padding:14px}main{padding:12px}.pagehead h2{font-size:19px}}
-</style></head>
-<body>
-<header><div class="brand"><div class="logo">S</div><div><h1 id="appName">Smart Samity Banking</h1><small id="headerSub">সমিতি ব্যবস্থাপনা</small></div></div><div class="actions"><button onclick="toggleLang()" id="langBtn">English</button><button onclick="logout()" id="logoutBtn" class="hidden">লগআউট</button></div></header>
-<section id="loginScreen" class="loginbox panel">
-<h2 id="loginTitle">লগইন করুন</h2><p class="muted" id="loginDesc">আপনার ভূমিকা নির্বাচন করে প্রবেশ করুন।</p>
-<label id="roleLabel">লগইন ধরন</label><select id="loginRole"><option value="admin">Main Admin</option><option value="cashier">Cashier</option><option value="member">Member</option></select>
-<label id="phoneLabel">মোবাইল নম্বর</label><input id="loginPhone" placeholder="01XXXXXXXXX">
-<label id="passLabel">পাসওয়ার্ড</label><input id="loginPass" type="password" placeholder="পাসওয়ার্ড">
-<div class="actions"><button onclick="login()" id="loginBtn">লগইন</button><button class="secondary" onclick="showRegister()" id="registerBtn">নতুন সদস্য নিবন্ধন</button></div>
-<div class="foot">ডেমো লগইন: Admin / 1234, Cashier / 1234। সদস্য নিবন্ধনের পর সদস্য নম্বর ও নির্ধারিত পাসওয়ার্ড ব্যবহার করুন। বাস্তব OTP এখনো সংযুক্ত নয়।</div>
-</section>
-<div id="app" class="layout hidden"><aside id="nav"></aside><main id="content"></main></div>
-<script>
-const $=id=>document.getElementById(id);
-let lang='bn',role='',currentUser=null,active='dashboard';
-const tr=(bn,en)=>lang==='bn'?bn:en;
-const money=n=>'৳ '+Number(n||0).toLocaleString('en-BD');
-const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('ss_'+k))??d}catch{return d}};
-const put=(k,v)=>localStorage.setItem('ss_'+k,JSON.stringify(v));
-const seed=()=>{if(!localStorage.getItem('ss_seeded')){put('members',[]);put('loans',[]);put('payments',[]);put('entries',[]);put('cash', {bank:0,hand:0});put('messages',[]);put('settings',{name:'Smart Samity Banking',logo:'S'});localStorage.setItem('ss_seeded','1')}};
-seed();
-const navItems=[['dashboard','▦','ড্যাশবোর্ড','Dashboard','all'],['reports','▤','রিপোর্ট','Reports','admin'],['members','♙','সদস্য ও গ্রাহক','Members','all'],['memberform','＋','নতুন সদস্য','New Member','admin'],['payments','৳','পেমেন্ট সিস্টেম','Payments','all'],['loanapply','▣','ঋণ আবেদন','Loan Application','all'],['loans','⇄','ঋণ অনুমোদন ও বিতরণ','Loan Approval','staff'],['bank','▤','সমিতি ব্যাংকিং','Banking','admin'],['incomeexpense','↕','আয় ও ব্যয়','Income & Expense','admin'],['messages','✉','বার্তা পাঠান','Send Message','admin'],['settings','⚙','সেটিংস','Settings','admin']];
-function allowed(x){return x==='all'||(x==='admin'&&role==='admin')||(x==='staff'&&(role==='admin'||role==='cashier'))||(x==='member'&&role==='member')}
-function renderNav(){ $('nav').innerHTML=navItems.filter(x=>allowed(x[4])).map(x=>`<button class="navbtn ${active===x[0]?'active':''}" onclick="go('${x[0]}')">${x[1]} ${tr(x[2],x[3])}</button>`).join('')}
-function toggleLang(){lang=lang==='bn'?'en':'bn';$('langBtn').textContent=lang==='bn'?'English':'বাংলা';renderNav();page(active)}
-function login(){let r=$('loginRole').value,p=$('loginPhone').value.trim(),pw=$('loginPass').value;
- if(r==='admin'&&((p==='admin'&&pw==='1234')||(p==='01000000000'&&pw==='1234'))){role='admin';currentUser={name:'Main Admin',id:'ADMIN'}}
- else if(r==='cashier'&&p==='cashier'&&pw==='1234'){role='cashier';currentUser={name:'Cashier',id:'CASHIER'}}
- else if(r==='member'){let m=get('members').find(x=>(x.phone===p||x.id===p)&&x.password===pw);if(m){role='member';currentUser=m}else return alert(tr('সদস্য নম্বর/মোবাইল বা পাসওয়ার্ড ভুল।','Invalid member credentials.'))}
- else return alert(tr('লগইন তথ্য সঠিক নয়।','Invalid login details.'));
- $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');active=role==='member'?'dashboard':'dashboard';renderNav();page(active)}
-function logout(){role='';currentUser=null;$('app').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('loginScreen').classList.remove('hidden')}
-function go(v){active=v;renderNav();page(v)}
-function showRegister(){role='';active='register';$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');renderNav();page('register')}
-function page(v){let c=$('content');const members=get('members'),loans=get('loans'),payments=get('payments'),entries=get('entries'),cash=get('cash');
-const head=(a,b='')=>`<div class="pagehead"><div><h2>${a}</h2><div class="muted">${b}</div></div></div>`;
-const table=(headers,rows)=>`<div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}" class="muted">কোনো তথ্য পাওয়া যায়নি</td></tr>`}</tbody></table></div>`;
-const field=(label,name,type='text',required=false,extra='')=>`<label>${label}${required?' *':''}</label><input name="${name}" type="${type}" ${required?'required':''} ${extra}>`;
-const select=(label,name,opts)=>`<label>${label}</label><select name="${name}">${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
-if(v==='register'||v==='memberform'){c.innerHTML=head(v==='register'?'নতুন সদস্য নিবন্ধন':'নতুন সদস্য যোগ করুন')+memberForm();return}
-if(v==='dashboard'){let total=payments.reduce((s,x)=>s+ +x.amount,0),distributed=loans.filter(x=>x.status==='বিতরণ সম্পন্ন').reduce((s,x)=>s+ +x.amount,0);
-c.innerHTML=head(tr('ড্যাশবোর্ড','Dashboard'),tr('সমিতির সার্বিক চিত্র','Overview'))+`<div class="cards"><div class="card"><div class="label">মোট সদস্য</div><div class="value">${members.length}</div></div><div class="card"><div class="label">মোট আদায়</div><div class="value">${money(total)}</div></div><div class="card"><div class="label">ঋণ বিতরণ</div><div class="value">${money(distributed)}</div></div><div class="card"><div class="label">হাতে নগদ + ব্যাংক</div><div class="value">${money(cash.hand+cash.bank)}</div></div></div><div class="panel"><h3>দ্রুত কাজ</h3><div class="actions"><button onclick="go('payments')">পেমেন্ট গ্রহণ</button><button onclick="go('loanapply')">ঋণ আবেদন</button>${role!=='member'?'<button onclick="go(\'memberform\')">নতুন সদস্য</button>':''}</div></div><div class="panel"><h3>সাম্প্রতিক লেনদেন</h3>${table(['তারিখ','ধরণ','সদস্য','পরিমাণ'],payments.slice(-5).reverse().map(x=>`<tr><td>${x.date}</td><td>${x.type}</td><td>${x.member}</td><td>${money(x.amount)}</td></tr>`))}</div>`;return}
-if(v==='members'){let list=role==='member'?members.filter(m=>m.id===currentUser.id):members;c.innerHTML=head('সদস্য প্রোফাইল')+`<div class="panel"><input class="search" id="memberSearch" placeholder="নাম/সদস্য নম্বর খুঁজুন" oninput="filterRows()">${table(['সদস্য নং','নাম','মোবাইল','পিতা','নমিনি','অবস্থা'],list.map(m=>`<tr><td>${m.id}</td><td>${m.name}</td><td>${m.phone}</td><td>${m.father||'-'}</td><td>${m.nominee||'-'}</td><td><span class="pill">সক্রিয়</span></td></tr>`))}</div>`;return}
-if(v==='reports'){let now=new Date(),month=now.toISOString().slice(0,7),year=now.getFullYear(),mi=payments.filter(x=>x.date.startsWith(month)).reduce((s,x)=>s+ +x.amount,0),yi=payments.filter(x=>x.date.startsWith(year+'')).reduce((s,x)=>s+ +x.amount,0),dist=loans.filter(x=>x.status==='বিতরণ সম্পন্ন').reduce((s,x)=>s+ +x.amount,0),capital=cash.hand+cash.bank;
-c.innerHTML=head('রিপোর্ট','মাসিক আয়, বাৎসরিক আয়, ঋণ বিতরণ ও স্থিতি মূলধন')+`<div class="cards"><div class="card"><div class="label">মাসিক আয়</div><div class="value">${money(mi)}</div></div><div class="card"><div class="label">বাৎসরিক আয়</div><div class="value">${money(yi)}</div></div><div class="card"><div class="label">ঋণ বিতরণ</div><div class="value">${money(dist)}</div></div><div class="card"><div class="label">স্থিতি মূলধন*</div><div class="value">${money(capital)}</div></div></div><div class="notice">*এটি হাতে নগদ ও ব্যাংক ব্যালেন্সের যোগফল; প্রকৃত স্থিতি মূলধনের জন্য সম্পদ-দায় ও হিসাব সমন্বয় প্রয়োজন।</div><button onclick="exportData()">JSON ব্যাকআপ ডাউনলোড</button>`;return}
-if(v==='payments'){c.innerHTML=head('পেমেন্ট সিস্টেম')+`<div class="panel"><form onsubmit="addPayment(event)">${select('সদস্য','member',members.map(m=>m.id+' - '+m.name))}${select('দেশ','country',['Bangladesh'])}${select('পেমেন্ট মাধ্যম','method',['বিকাশ','নগদ','Visa / Mastercard','ব্যাংক'])}${field('পরিমাণ (টাকা)','amount','number',true,'min="1"')}${select('পেমেন্ট ধরণ','type',['মাসিক চাঁদা','কিস্তি','সঞ্চয়'])}<div class="notice">ডেমো মোড: এখানে পেমেন্টের রেকর্ড তৈরি হবে, কিন্তু বাস্তব টাকা কাটা বা গেটওয়ে পেমেন্ট হবে না।</div><button>পেমেন্ট রেকর্ড করুন</button></form></div><div class="panel"><h3>পেমেন্ট ইতিহাস</h3>${table(['তারিখ','সদস্য','মাধ্যম','ধরণ','পরিমাণ'],payments.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.member}</td><td>${x.method}</td><td>${x.type}</td><td>${money(x.amount)}</td></tr>`))}</div>`;return}
-if(v==='loanapply'){c.innerHTML=head('ঋণ আবেদন')+`<div class="panel"><form onsubmit="applyLoan(event)">${field('আবেদনকারীর ছবি','photo','file')}${field('সদস্য নম্বর','memberId','text',true,role==='member'?`value="${currentUser.id}" readonly`: '')}${field('আবেদনকারীর নাম','name','text',true,role==='member'?`value="${currentUser.name}"`: '')}${field('মোবাইল নম্বর','phone','tel',true,role==='member'?`value="${currentUser.phone}"`: '')}<div class="grid2">${field('পিতার নাম','father')}${field('মাতার নাম','mother')}${field('স্ত্রীর/স্বামীর নাম','spouse')}${field('স্ত্রীর মোবাইল','spousePhone','tel')}${field('জামানতকারীর নাম','guarantor')}${field('জামানতকারীর NID','guarantorNid')}${field('জামানতকারীর মোবাইল','guarantorPhone','tel')}${field('ঋণের পরিমাণ','amount','number',true,'min="1"')}${field('সার্ভিস চার্জ (%)','charge','number',true,'min="0" step="0.01"')}${field('কিস্তির সংখ্যা','count','number',true,'min="1"')}</div>${select('পরিশোধের সময়','period',['মাসিক','সাপ্তাহিক','এককালীন'])}<label>প্রতি কিস্তির পরিমাণ (স্বয়ংক্রিয় প্রাথমিক হিসাব)</label><input name="installment" type="number" readonly><button type="button" class="secondary" onclick="calcInstallment(this.form)">কিস্তি হিসাব</button><p class="muted">সার্ভিস চার্জসহ মোট টাকা কিস্তিতে ভাগ করে হিসাব হবে। চূড়ান্ত শর্ত Admin যাচাই করবেন।</p><button>ঋণ আবেদন জমা দিন</button></form></div>`;return}
-if(v==='loans'){c.innerHTML=head('ঋণ অনুমোদন ও বিতরণ')+`<div class="panel">${table(['আবেদন','সদস্য','ঋণ','কিস্তি','অবস্থা','কাজ'],loans.slice().reverse().map(x=>`<tr><td>${x.id}</td><td>${x.name} (${x.memberId})</td><td>${money(x.amount)}</td><td>${x.count} × ${money(x.installment)}</td><td>${x.status}</td><td>${role==='admin'&&x.status==='আবেদন অপেক্ষমাণ'?`<button onclick="approveLoan('${x.id}')">Admin অনুমোদন</button>`:''}${role==='cashier'&&x.status==='Admin অনুমোদিত'?`<button onclick="disburseLoan('${x.id}')">বিতরণ করুন</button>`:''}</td></tr>`))}</div>`;return}
-if(v==='bank'){c.innerHTML=head('সমিতি ব্যাংকিং')+`<div class="cards"><div class="card"><div class="label">ব্যাংক ব্যালেন্স</div><div class="value">${money(cash.bank)}</div></div><div class="card"><div class="label">হাতে নগদ</div><div class="value">${money(cash.hand)}</div></div></div><div class="panel"><form onsubmit="updateCash(event)">${select('হিসাবের ধরন','type',['ব্যাংক ব্যালেন্স','হাতে নগদ'])}${select('লেনদেন','direction',['জমা','উত্তোলন'])}${field('টাকার পরিমাণ','amount','number',true,'min="1"')}<button>হিসাব আপডেট</button></form></div>`;return}
-if(v==='incomeexpense'){c.innerHTML=head('আয় ও ব্যয়')+`<div class="grid2"><div class="panel"><h3>আয় যোগ করুন</h3><form onsubmit="addEntry(event,'আয়')">${field('আয়ের খাত','category','text',true)}${field('টাকার পরিমাণ','amount','number',true)}<button>আয় সংরক্ষণ</button></form></div><div class="panel"><h3>ব্যয় যোগ করুন</h3><form onsubmit="addEntry(event,'ব্যয়')">${field('ব্যয়ের খাত','category','text',true)}${field('টাকার পরিমাণ','amount','number',true)}<button>ব্যয় সংরক্ষণ</button></form></div></div><div class="panel">${table(['তারিখ','ধরণ','খাত','পরিমাণ'],entries.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.kind}</td><td>${x.category}</td><td>${money(x.amount)}</td></tr>`))}</div>`;return}
-if(v==='messages'){c.innerHTML=head('সদস্যদের বার্তা পাঠান')+`<div class="panel"><form onsubmit="sendMessage(event)">${select('প্রাপক','target',['সকল সদস্য',...members.map(m=>m.id+' - '+m.name)])}<label>বার্তার বিষয়</label><input name="subject" required><label>বার্তা</label><textarea name="body" required></textarea><div class="notice">ডেমোতে বার্তা সংরক্ষণ হবে। বাস্তবে SMS পাঠাতে SMS provider/API সংযোগ প্রয়োজন।</div><button>বার্তা সংরক্ষণ / পাঠানোর অনুরোধ</button></form></div><div class="panel">${table(['তারিখ','প্রাপক','বিষয়','বার্তা'],get('messages').slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.target}</td><td>${x.subject}</td><td>${x.body}</td></tr>`))}</div>`;return}
-if(v==='settings'){let s=get('settings',{name:'Smart Samity Banking',logo:'S'});c.innerHTML=head('সেটিংস')+`<div class="panel"><form onsubmit="saveSettings(event)">${field('সমিতির নাম','name','text',true,`value="${s.name}"`)}${field('লোগোর অক্ষর/নাম','logo','text',false,`value="${s.logo}"`)}${field('ব্যাংকের তথ্য','bankInfo','text')}${field('বিকাশ মার্চেন্ট নম্বর','bkash')}${field('নগদ মার্চেন্ট নম্বর','nagad')}<button>সেটিংস সংরক্ষণ</button></form><hr><h3>ডেটা ব্যাকআপ</h3><div class="actions"><button onclick="exportData()">ব্যাকআপ ডাউনলোড</button><label class="btn secondary">ব্যাকআপ ইমপোর্ট<input type="file" accept="application/json" onchange="importData(event)" hidden></label><button class="danger" onclick="if(confirm('সব ডেমো ডেটা মুছবেন?')){localStorage.clear();location.reload()}">সব ডেটা মুছুন</button></div></div>`;return}
+```react
+// ... existing code ...
+// ============================================================================
+// INITIAL ZERO-STATE CONFIGURATION (সব শুন্য থেকে শুরু)
+// ============================================================================
+const ZERO_SETTINGS = {
+  id: 'main_settings',
+  societyNameBn: 'আমার সমবায় ও ক্ষুদ্রঋণ সমিতি',
+  societyNameEn: 'My Cooperative & Microfinance Society',
+  logo: '',
+  language: 'bn',
+  bankName: '',
+  bankBranch: '',
+  bankAccountNo: '',
+  bkashNumber: '',
+  nagadNumber: '',
+  bankBalance: 0,
+  cashInHand: 0
+};
+
+// ============================================================================
+// MAIN APPLICATION COMPONENT
+// ============================================================================
+export default function App() {
+// ... existing code ...
+  // Core Data States (Starts completely at ZERO / Empty)
+  const [settings, setSettings] = useState(ZERO_SETTINGS);
+  const [admins, setAdmins] = useState([]);
+  const [cashiers, setCashiers] = useState([]);
+  const [members, setMembers] = useState([]);
+  const [loans, setLoans] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [ledger, setLedger] = useState([]);
+  const [smsLogs, setSmsLogs] = useState([]);
+
+  // Network Online/Offline Listener
+// ... existing code ...
+  // ==========================================================================
+  // STEP 2: FIRESTORE REALTIME LISTENERS (ZERO-STATE SYNC - RULE 1 & RULE 2)
+  // ==========================================================================
+  useEffect(() => {
+    if (!fbUser) return;
+
+    const colPath = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+
+    const unsubSettings = onSnapshot(
+      colPath('settings'),
+      (snap) => {
+        if (!snap.empty) {
+          snap.forEach((d) => {
+            if (d.id === 'main_settings') {
+              const data = d.data();
+              setSettings((prev) => ({ ...prev, ...data }));
+              if (data.language) setLang(data.language);
+            }
+          });
+        } else {
+          setSettings(ZERO_SETTINGS);
+        }
+      },
+      (err) => console.error('Settings sync error:', err)
+    );
+
+    const unsubAdmins = onSnapshot(
+      colPath('admins'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setAdmins(list);
+      },
+      (err) => console.error('Admins sync error:', err)
+    );
+
+    const unsubCashiers = onSnapshot(
+      colPath('cashiers'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setCashiers(list);
+      },
+      (err) => console.error('Cashiers sync error:', err)
+    );
+
+    const unsubMembers = onSnapshot(
+      colPath('members'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (a.memberNo || '').localeCompare(b.memberNo || ''));
+        setMembers(list);
+      },
+      (err) => console.error('Members sync error:', err)
+    );
+
+    const unsubLoans = onSnapshot(
+      colPath('loans'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.appliedDate || '').localeCompare(a.appliedDate || ''));
+        setLoans(list);
+      },
+      (err) => console.error('Loans sync error:', err)
+    );
+
+    const unsubPayments = onSnapshot(
+      colPath('payments'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        setPayments(list);
+      },
+      (err) => console.error('Payments sync error:', err)
+    );
+
+    const unsubLedger = onSnapshot(
+      colPath('ledger'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        setLedger(list);
+      },
+      (err) => console.error('Ledger sync error:', err)
+    );
+
+    const unsubSms = onSnapshot(
+      colPath('smsLogs'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setSmsLogs(list);
+      },
+      (err) => console.error('SMS sync error:', err)
+    );
+
+    return () => {
+      unsubSettings();
+      unsubAdmins();
+      unsubCashiers();
+      unsubMembers();
+      unsubLoans();
+      unsubPayments();
+      unsubLedger();
+      unsubSms();
+    };
+  }, [fbUser]);
+
+  // ==========================================================================
+  // COMPUTED FINANCIAL METRICS (DYNAMICALLY FROM ZERO)
+  // ==========================================================================
+  const metrics = useMemo(() => {
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const currentYear = `${now.getFullYear()}`;
+
+    const monthlyLedgerIncome = ledger
+      .filter((l) => l.kind === 'income' && (l.date || '').startsWith(currentMonth))
+      .reduce((sum, l) => sum + Number(l.amount || 0), 0);
+
+    const monthlyPaymentIncome = payments
+      .filter((p) => (p.date || '').startsWith(currentMonth))
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const monthlyIncome = monthlyLedgerIncome + monthlyPaymentIncome;
+
+    const annualLedgerIncome = ledger
+      .filter((l) => l.kind === 'income' && (l.date || '').startsWith(currentYear))
+      .reduce((sum, l) => sum + Number(l.amount || 0), 0);
+
+    const annualPaymentIncome = payments
+      .filter((p) => (p.date || '').startsWith(currentYear))
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const annualIncome = annualLedgerIncome + annualPaymentIncome;
+
+    const totalLoanDisbursed = loans
+      .filter((l) => l.status === 'disbursed')
+      .reduce((sum, l) => sum + Number(l.loanAmount || 0), 0);
+
+    const totalMemberSavings = members.reduce((sum, m) => sum + Number(m.savingsBalance || 0), 0);
+    const activeLoanPortfolio = members.reduce((sum, m) => sum + Number(m.activeLoanBalance || 0), 0);
+    const totalOverdue = members.reduce((sum, m) => sum + Number(m.overdueAmount || 0), 0);
+
+    const capitalBalance =
+      Number(settings.bankBalance || 0) +
+      Number(settings.cashInHand || 0) +
+      activeLoanPortfolio;
+
+    return {
+      monthlyIncome,
+      annualIncome,
+      totalLoanDisbursed,
+      capitalBalance,
+      totalMemberSavings,
+      activeLoanPortfolio,
+      totalOverdue,
+      bankBalance: Number(settings.bankBalance || 0),
+      cashInHand: Number(settings.cashInHand || 0)
+    };
+  }, [ledger, payments, loans, members, settings]);
+// ... existing code ...
+  // ==========================================================================
+  // RENDER AUTH PORTAL IF NOT LOGGED IN
+  // ==========================================================================
+  if (!sessionUser) {
+    return (
+      <AuthPortal
+        lang={lang}
+        toggleLanguage={toggleLanguage}
+        settings={settings}
+        admins={admins}
+        cashiers={cashiers}
+        members={members}
+        fbUser={fbUser}
+        onLogin={(userObj) => {
+          setSessionUser(userObj);
+          setActiveTab(userObj.role === 'member' ? 'member_portal' : 'dashboard');
+          showToast(
+            lang === 'bn'
+              ? `স্বাগতম, ${userObj.name}! সফলভাবে লগইন হয়েছে।`
+              : `Welcome, ${userObj.name}! Logged in successfully.`
+          );
+        }}
+        showToast={showToast}
+        toast={toast}
+        handleImageUpload={handleImageUpload}
+      />
+    );
+  }
+// ... existing code ...
+          {activeTab === 'settings' && (
+            <SettingsModule
+              t={t}
+              lang={lang}
+              settings={settings}
+              cashiers={cashiers}
+              members={members}
+              loans={loans}
+              payments={payments}
+              ledger={ledger}
+              smsLogs={smsLogs}
+              toggleLanguage={toggleLanguage}
+              handleImageUpload={handleImageUpload}
+              fbUser={fbUser}
+              showToast={showToast}
+            />
+          )}
+// ... existing code ...
+// ============================================================================
+// 1. AUTHENTICATION PORTAL (ZERO-STATE CLEAN START: ADMIN OTP, CASHIER, MEMBER)
+// ============================================================================
+function AuthPortal({
+  lang,
+  toggleLanguage,
+  settings,
+  admins,
+  cashiers,
+  members,
+  fbUser,
+  onLogin,
+  showToast,
+  toast,
+  handleImageUpload
+}) {
+  const isFreshSystem = admins.length === 0;
+  const [authMode, setAuthMode] = useState(isFreshSystem ? 'admin_signup' : 'login');
+  const [loginRole, setLoginRole] = useState('admin'); // 'admin' | 'cashier' | 'member'
+  const [mobileOrId, setMobileOrId] = useState('');
+  const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    if (admins.length === 0) {
+      setAuthMode('admin_signup');
+    }
+  }, [admins.length]);
+
+  // Admin Sign Up with OTP Verification State
+  const [adminForm, setAdminForm] = useState({
+    name: '',
+    fatherName: '',
+    motherName: '',
+    nid: '',
+    mobile: '',
+    password: ''
+  });
+  const [otpStep, setOtpStep] = useState('details'); // 'details' | 'otp' | 'password'
+  const [generatedOtp, setGeneratedOtp] = useState('');
+  const [enteredOtp, setEnteredOtp] = useState('');
+
+  // Public Member Registration State
+  const [memForm, setMemForm] = useState({
+    name: '',
+    fatherName: '',
+    motherName: '',
+    spouseName: '',
+    nomineeName: '',
+    nid: '',
+    mobile: '',
+    password: '',
+    photo: '',
+    signature: ''
+  });
+
+  const handleRoleTabSwitch = (role) => {
+    setLoginRole(role);
+    setMobileOrId('');
+    setPassword('');
+  };
+
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    if (loginRole === 'admin') {
+      if (admins.length === 0) {
+        showToast(
+          lang === 'bn'
+            ? 'কোনো Admin অ্যাকাউন্ট তৈরি নেই! প্রথমে Admin Sign Up করুন।'
+            : 'No Admin registered yet! Please complete Admin Sign Up first.',
+          'error'
+        );
+        setAuthMode('admin_signup');
+        return;
+      }
+      const found = admins.find(
+        (a) => a.mobile === mobileOrId.trim() && a.password === password
+      );
+      if (found) {
+        onLogin({ ...found, role: 'admin' });
+      } else {
+        showToast(
+          lang === 'bn'
+            ? 'ভুল মোবাইল নাম্বার বা পাসওয়ার্ড!'
+            : 'Invalid Admin mobile or password!',
+          'error'
+        );
+      }
+    } else if (loginRole === 'cashier') {
+      const foundCashier = cashiers.find(
+        (c) =>
+          (c.mobile === mobileOrId.trim() || c.cashierId === mobileOrId.trim()) &&
+          c.password === password
+      );
+      if (foundCashier) {
+        onLogin({ ...foundCashier, role: 'cashier' });
+      } else {
+        showToast(
+          lang === 'bn'
+            ? 'ক্যাশিয়ার তথ্য সঠিক নয়! Admin Settings থেকে ক্যাশিয়ার তৈরি করুন।'
+            : 'Invalid Cashier credentials! Create a Cashier in Admin Settings first.',
+          'error'
+        );
+      }
+    } else {
+      const foundMem = members.find(
+        (m) =>
+          (m.mobile === mobileOrId.trim() ||
+            m.memberNo.toLowerCase() === mobileOrId.trim().toLowerCase()) &&
+          m.password === password
+      );
+      if (foundMem) {
+        onLogin({ ...foundMem, role: 'member' });
+      } else {
+        showToast(
+          lang === 'bn'
+            ? 'সদস্যের মোবাইল/আইডি অথবা পাসওয়ার্ড সঠিক নয়!'
+            : 'Invalid Member ID/Mobile or Password!',
+          'error'
+        );
+      }
+    }
+  };
+// ... existing code ...
+  const handlePublicMemberSignup = async (e) => {
+    e.preventDefault();
+    if (!memForm.name || !memForm.mobile || !memForm.password) {
+      showToast(
+        lang === 'bn' ? 'নাম, মোবাইল এবং পাসওয়ার্ড আবশ্যক' : 'Name, Mobile & Password required',
+        'error'
+      );
+      return;
+    }
+    const nextNum = String(members.length + 1).padStart(3, '0');
+    const newMember = {
+      id: `mem_${Date.now()}`,
+      memberNo: `MEM-${nextNum}`,
+      ...memForm,
+      photo: memForm.photo || createDefaultAvatar(memForm.name),
+      signature: memForm.signature || createDefaultSignature(memForm.name),
+      savingsBalance: 0,
+      activeLoanBalance: 0,
+      overdueAmount: 0,
+      joinDate: new Date().toISOString().split('T')[0]
+    };
+    if (fbUser) {
+      await setDoc(
+        doc(db, 'artifacts', appId, 'public', 'data', 'members', newMember.id),
+        newMember
+      );
+    }
+    onLogin({ ...newMember, role: 'member' });
+  };
+
+  const societyTitle = lang === 'bn' ? settings.societyNameBn : settings.societyNameEn;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 flex flex-col justify-center items-center p-4">
+      {toast && (
+        <div
+          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold text-white ${
+            toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'
+          }`}
+        >
+          {toast.msg}
+        </div>
+      )}
+
+      {/* Top Language Toggle */}
+      <div className="w-full max-w-4xl flex justify-between items-center mb-6">
+        <div className="flex items-center gap-3 text-white">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-xl shadow-lg">
+            স
+          </div>
+          <div>
+            <h1 className="font-bold text-base sm:text-lg">{societyTitle}</h1>
+            <p className="text-xs text-emerald-300">
+              {lang === 'bn'
+                ? 'ক্লাউড সিঙ্কযুক্ত নিরাপদ সমবায় সফটওয়্যার'
+                : 'Cloud-Synced Cooperative Management'}
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={toggleLanguage}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition"
+        >
+          <Globe className="w-4 h-4 text-emerald-400" />
+          {lang === 'bn' ? 'English' : 'বাংলা'}
+        </button>
+      </div>
+
+      {/* Main Auth Card */}
+      <div className="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-5">
+        {/* Left Feature Panel */}
+        <div className="lg:col-span-2 bg-gradient-to-br from-emerald-700 to-teal-900 text-white p-7 flex flex-col justify-between">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-4">
+              <Sparkles className="w-3.5 h-3.5" />
+              {lang === 'bn' ? 'শূন্য (৳০) থেকে নতুন শুরু' : 'Clean Zero-State Setup'}
+            </span>
+            <h2 className="text-2xl font-bold leading-snug mb-3">
+              {lang === 'bn'
+                ? 'ডিজিটাল সমিতি ও ক্ষুদ্রঋণ পরিচালনা'
+                : 'Digital Cooperative & Microfinance'}
+            </h2>
+            <p className="text-sm text-emerald-100 leading-relaxed">
+              {lang === 'bn'
+                ? 'এই অ্যাপে কোনো পূর্বনির্ধারিত ডেমো ডাটা নেই। আপনার সমিতির হিসাব একদম শূন্য (৳০) থেকে শুরু করতে প্রথমে Main Admin Sign Up সম্পন্ন করুন।'
+                : 'No pre-filled dummy data exists. Complete Main Admin Sign Up to start managing your society from zero (৳0).'}
+            </p>
+          </div>
+
+          <div className="mt-8 space-y-2 text-xs bg-black/25 p-4 rounded-2xl border border-white/15">
+            <p className="font-bold text-emerald-300 uppercase tracking-wider">
+              {lang === 'bn' ? 'শুরু করার ধাপসমূহ:' : 'Getting Started Steps:'}
+            </p>
+            <p>
+              {lang === 'bn'
+                ? '১. প্রথমে Admin Sign Up থেকে SMS OTP যাচাই করে প্রধান অ্যাডমিন অ্যাকাউন্ট তৈরি করুন।'
+                : '1. Register Main Admin via SMS OTP verification.'}
+            </p>
+            <p>
+              {lang === 'bn'
+                ? '২. সেটিংস থেকে ক্যাশিয়ার তৈরি করুন ও প্রাথমিক মূলধন যুক্ত করুন।'
+                : '2. Create Cashier accounts & add initial funds in Settings/Banking.'}
+            </p>
+            <p>
+              {lang === 'bn'
+                ? '৩. নতুন সদস্য ভর্তি করে সঞ্চয়, পেমেন্ট ও ঋণ কার্যক্রম শুরু করুন।'
+                : '3. Register members and start savings, payments & loans.'}
+            </p>
+          </div>
+        </div>
+// ... existing code ...
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {loginRole === 'member'
+                    ? lang === 'bn'
+                      ? 'মোবাইল নম্বর বা সদস্য নং (MEM-001)'
+                      : 'Mobile Number or Member ID (MEM-001)'
+                    : lang === 'bn'
+                    ? 'মোবাইল নম্বর / ইউজার আইডি'
+                    : 'Mobile Number / User ID'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder={
+                    loginRole === 'member'
+                      ? '017XXXXXXXX / MEM-001'
+                      : '017XXXXXXXX'
+                  }
+                  value={mobileOrId}
+                  onChange={(e) => setMobileOrId(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {lang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                />
+              </div>
+// ... existing code ...
+// ============================================================================
+// 2. DASHBOARD & REPORTS MODULE (মাসিক আয়, বাৎসরিক আয়, ঋণ বিতরণ, স্থিতি মূলধন)
+// ============================================================================
+function DashboardReportsModule({
+// ... existing code ...
+              <tbody className="divide-y divide-slate-100">
+                {ledger.filter((l) => l.kind === 'income').length === 0 &&
+                payments.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-8 text-center text-xs text-slate-400">
+                      {lang === 'bn'
+                        ? 'এখনো কোনো আয়ের হিসাব যুক্ত হয়নি (বর্তমান স্থিতি ৳০)।'
+                        : 'No income records yet (Current balance ৳0).'}
+                    </td>
+                  </tr>
+                ) : (
+                  <>
+                    {ledger
+                      .filter((l) => l.kind === 'income')
+                      .map((item) => (
+                        <tr key={item.id} className="hover:bg-slate-50">
+                          <td className="py-3 px-3 text-slate-600">{item.date}</td>
+                          <td className="py-3 px-3 font-semibold text-slate-800">{item.sector}</td>
+                          <td className="py-3 px-3 uppercase text-xs font-bold text-emerald-700">
+                            {item.channel}
+                          </td>
+                          <td className="py-3 px-3 text-right font-bold text-emerald-700">
+                            {formatBDT(item.amount)}
+                          </td>
+                        </tr>
+                      ))}
+                    {payments.map((p) => (
+                      <tr key={p.id} className="hover:bg-slate-50">
+                        <td className="py-3 px-3 text-slate-600">{p.date}</td>
+                        <td className="py-3 px-3 font-semibold text-slate-800">
+                          {p.memberName} ({p.type})
+                        </td>
+                        <td className="py-3 px-3 text-xs font-bold text-blue-600">{p.method}</td>
+                        <td className="py-3 px-3 text-right font-bold text-emerald-700">
+                          {formatBDT(p.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </>
+                )}
+              </tbody>
+            </table>
+          )}
+
+          {selectedReport === 'loanDisbursement' && (
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <th className="py-3 px-3">{t.memberId}</th>
+                  <th className="py-3 px-3">{t.memberName}</th>
+                  <th className="py-3 px-3">{t.disburseChannel}</th>
+                  <th className="py-3 px-3">{t.installmentAmount}</th>
+                  <th className="py-3 px-3 text-right">{t.loanAmount}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loans.filter((l) => l.status === 'disbursed').length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-xs text-slate-400">
+                      {lang === 'bn'
+                        ? 'এখনো কোনো ঋণ বিতরণ করা হয়নি (মোট বিতরণ ৳০)।'
+                        : 'No loans disbursed yet (Total disbursed ৳0).'}
+                    </td>
+                  </tr>
+                ) : (
+                  loans
+                    .filter((l) => l.status === 'disbursed')
+                    .map((loan) => (
+                      <tr key={loan.id} className="hover:bg-slate-50">
+                        <td className="py-3 px-3 font-mono text-xs">{loan.memberNo}</td>
+                        <td className="py-3 px-3 font-semibold">{loan.applicantName}</td>
+                        <td className="py-3 px-3 uppercase text-xs font-bold text-amber-700">
+                          {loan.disbursementChannel || 'Cash'}
+                        </td>
+                        <td className="py-3 px-3">{formatBDT(loan.installmentAmount)}</td>
+                        <td className="py-3 px-3 text-right font-bold text-slate-900">
+                          {formatBDT(loan.loanAmount)}
+                        </td>
+                      </tr>
+                    ))
+                )}
+              </tbody>
+            </table>
+          )}
+// ... existing code ...
+// ============================================================================
+// 3A. NEW MEMBER REGISTRATION MODULE (নতুন সদস্য ভর্তি ফর্ম)
+// ============================================================================
+function NewMemberModule({ t, lang, members, fbUser, handleImageUpload, showToast }) {
+  const [form, setForm] = useState({
+    name: '',
+    fatherName: '',
+    motherName: '',
+    spouseName: '',
+    nomineeName: '',
+    nid: '',
+    mobile: '',
+    password: '',
+    photo: '',
+    signature: ''
+  });
+  const [saving, setSaving] = useState(false);
+
+  const nextMemberNo = `MEM-${String(members.length + 1).padStart(3, '0')}`;
+// ... existing code ...
+// ============================================================================
+// 3B. MEMBER PROFILES MODULE (সদস্য প্রোফাইল ও পাসবুক লেজার)
+// ============================================================================
+function MemberProfilesModule({ t, lang, members, loans, payments }) {
+  const [search, setSearch] = useState('');
+  const [selectedMember, setSelectedMember] = useState(null);
+
+  const filtered = members.filter(
+    (m) =>
+      (m.name || '').toLowerCase().includes(search.toLowerCase()) ||
+      (m.memberNo || '').toLowerCase().includes(search.toLowerCase()) ||
+      (m.mobile || '').includes(search)
+  );
+
+  return (
+    <div className="space-y-5">
+      {/* Search Bar */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+        <Search className="w-5 h-5 text-slate-400" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t.searchPlaceholder}
+          className="w-full text-sm outline-none"
+        />
+      </div>
+
+      {/* Empty State or Member Cards Grid */}
+      {filtered.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+          <Users className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm font-bold text-slate-700">
+            {lang === 'bn' ? 'এখনো কোনো সদস্য নিবন্ধিত হয়নি (০ জন)' : 'No members registered yet (0)'}
+          </p>
+          <p className="text-xs text-slate-500 mt-1">
+            {lang === 'bn'
+              ? 'বাম পাশের মেনু থেকে "নতুন সদস্য ভর্তি" অপশনে গিয়ে প্রথম সদস্য যুক্ত করুন।'
+              : 'Go to "New Member Registration" from the menu to add your first member.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map((m) => (
+// ... existing code ...
+          ))}
+        </div>
+      )}
+// ... existing code ...
+// ============================================================================
+// 4. PAYMENT SYSTEM & ONLINE GATEWAY (bKash / Nagad / Visa Debit Card)
+// ============================================================================
+function PaymentGatewayModule({
+  t,
+  lang,
+  members,
+  payments,
+  settings,
+  sessionUser,
+  fbUser,
+  showToast
+}) {
+  const defaultMemberId =
+    sessionUser.role === 'member' ? sessionUser.id : members[0]?.id || '';
+
+  const [selectedMemberId, setSelectedMemberId] = useState(defaultMemberId);
+  const [country, setCountry] = useState('Bangladesh');
+  const [method, setMethod] = useState('bKash'); // 'bKash' | 'Nagad' | 'Visa Card'
+  const [amount, setAmount] = useState('');
+  const [paymentType, setPaymentType] = useState('savings'); // 'monthlyFee' | 'installment' | 'savings'
+
+  useEffect(() => {
+    if (!selectedMemberId && members.length > 0) {
+      setSelectedMemberId(sessionUser.role === 'member' ? sessionUser.id : members[0].id);
+    }
+  }, [members, selectedMemberId, sessionUser]);
+
+  // Simulated Gateway Checkout Modal State
+// ... existing code ...
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {lang === 'bn' ? 'সদস্য নির্বাচন করুন' : 'Select Member'}
+              </label>
+              <select
+                disabled={sessionUser.role === 'member' || members.length === 0}
+                value={selectedMemberId}
+                onChange={(e) => setSelectedMemberId(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+              >
+                {members.length === 0 ? (
+                  <option value="">
+                    {lang === 'bn' ? 'প্রথমে নতুন সদস্য ভর্তি করুন' : 'Register a member first'}
+                  </option>
+                ) : (
+                  members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.memberNo} - {m.name} ({m.mobile})
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+// ... existing code ...
+      {/* Right Recent Online Transactions */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h4 className="font-bold text-sm text-slate-800 mb-3">
+          {lang === 'bn' ? 'সাম্প্রতিক অনলাইন পেমেন্ট' : 'Recent Gateway Receipts'}
+        </h4>
+        {payments.length === 0 ? (
+          <p className="text-xs text-slate-400 py-8 text-center">
+            {lang === 'bn' ? 'এখনো কোনো পেমেন্ট সম্পন্ন হয়নি।' : 'No payments recorded yet.'}
+          </p>
+        ) : (
+          <div className="space-y-3 max-h-[420px] overflow-y-auto">
+            {payments.slice(0, 8).map((p) => (
+              <div
+                key={p.id}
+                onClick={() => setReceiptData(p)}
+                className="p-3 rounded-xl border border-slate-200 hover:border-emerald-400 cursor-pointer transition flex items-center justify-between"
+              >
+                <div>
+                  <p className="text-xs font-bold text-slate-800">{p.memberName}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {p.method} • {p.trxId}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm font-extrabold text-emerald-700">৳ {p.amount}</span>
+                  <span className="block text-[10px] text-slate-400">{p.date}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+// ... existing code ...
+// ============================================================================
+// 5A. LOAN APPLICATION MODULE (ঋণ আবেদন ফর্ম ও অটো কিস্তি ক্যালকুলেশন)
+// ============================================================================
+function LoanApplicationModule({ t, lang, members, sessionUser, fbUser, showToast }) {
+  const initialMember =
+    sessionUser.role === 'member'
+      ? members.find((m) => m.id === sessionUser.id) || members[0]
+      : members[0];
+
+  const [selectedMemId, setSelectedMemId] = useState(initialMember?.id || '');
+
+  useEffect(() => {
+    if (!selectedMemId && members.length > 0) {
+      setSelectedMemId(sessionUser.role === 'member' ? sessionUser.id : members[0].id);
+    }
+  }, [members, selectedMemId, sessionUser]);
+
+  const activeMember = members.find((m) => m.id === selectedMemId) || initialMember;
+
+  const [form, setForm] = useState({
+    spouseMobile: '',
+    guarantorName: '',
+    guarantorNid: '',
+    guarantorMobile: '',
+    loanAmount: '',
+    repaymentFrequency: 'monthly',
+    serviceChargeRate: 10,
+    installmentCount: 12
+  });
+
+  const totalPayable = useMemo(() => {
+    const principal = Number(form.loanAmount || 0);
+    const charge = (principal * Number(form.serviceChargeRate || 0)) / 100;
+    return Math.round(principal + charge);
+  }, [form.loanAmount, form.serviceChargeRate]);
+
+  const installmentAmount = useMemo(() => {
+    const principal = Number(form.loanAmount || 0);
+    if (principal <= 0) return 0;
+    const count = Math.max(1, Number(form.installmentCount || 1));
+    return Math.ceil(totalPayable / count);
+  }, [totalPayable, form.installmentCount, form.loanAmount]);
+
+  if (members.length === 0) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center max-w-2xl mx-auto">
+        <HandCoins className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+        <p className="text-sm font-bold text-slate-800">
+          {lang === 'bn'
+            ? 'ঋণ আবেদনের পূর্বে সদস্য নিবন্ধন প্রয়োজন'
+            : 'Please register at least one member first'}
+        </p>
+        <p className="text-xs text-slate-500 mt-1">
+          {lang === 'bn'
+            ? 'বর্তমানে কোনো সদস্য নেই। নতুন সদস্য ভর্তি সম্পন্ন করে ঋণ আবেদন করুন।'
+            : 'Currently there are 0 members. Add a member before creating a loan application.'}
+        </p>
+      </div>
+    );
+  }
+// ... existing code ...
+      {/* Loan Files List */}
+      {loans.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+          <CheckCircle2 className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm font-bold text-slate-700">
+            {lang === 'bn' ? 'কোনো ঋণ আবেদন জমা পড়েনি (০ টি)' : 'No loan applications yet (0)'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {loans.map((loan) => (
+// ... existing code ...
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
-function memberForm(){return `<div class="panel"><form onsubmit="addMember(event)"><div class="grid2"><div>${field('সদস্যের ছবি','photo','file')}${field('সদস্যের নাম','name','text',true)}${field('পিতার নাম','father')}${field('মাতার নাম','mother')}${field('স্বামী/স্ত্রীর নাম','spouse')}</div><div>${field('নমিনির নাম','nominee')}${field('জাতীয় পরিচয়পত্র নম্বর','nid')}${field('মোবাইল নম্বর','phone','tel',true)}${field('লগইন পাসওয়ার্ড','password','password',true)}${field('স্বাক্ষর আপলোড','signature','file')}</div></div><button>সদস্য নিবন্ধন করুন</button></form></div>`}
-function addMember(e){e.preventDefault();let f=e.target,d=Object.fromEntries(new FormData(f));let ms=get('members');if(ms.some(m=>m.phone===d.phone))return alert('এই মোবাইল নম্বর দিয়ে সদস্য আছে।');d.id='SM-'+String(Date.now()).slice(-7);ms.push(d);put('members',ms);alert('সদস্য তৈরি হয়েছে। সদস্য নম্বর: '+d.id);f.reset();if(role===''){$('loginScreen').classList.remove('hidden');$('app').classList.add('hidden');$('loginPhone').value=d.id}}
-function addPayment(e){e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),ms=get('members');d.member=d.member||'সদস্য';d.date=new Date().toISOString().slice(0,10);d.id='PAY-'+Date.now();let a=get('payments');a.push(d);put('payments',a);let cash=get('cash');cash.hand+=Number(d.amount);put('cash',cash);alert('পেমেন্ট রেকর্ড সংরক্ষিত হয়েছে।');page('payments')}
-function applyLoan(e){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.id='LN-'+Date.now();d.status='আবেদন অপেক্ষমাণ';d.date=new Date().toISOString().slice(0,10);let a=get('loans');a.push(d);put('loans',a);alert('ঋণ আবেদন জমা হয়েছে।');page('loans')}
-function calcInstallment(f){let total=Number(f.amount.value)*(1+Number(f.charge.value||0)/100),n=Number(f.count.value);if(n>0)f.installment.value=(total/n).toFixed(2)}
-function approveLoan(id){let a=get('loans'),x=a.find(z=>z.id===id);if(x){x.status='Admin অনুমোদিত';put('loans',a);page('loans')}}
-function disburseLoan(id){let a=get('loans'),x=a.find(z=>z.id===id);if(!x)return;let how=prompt('নগদ অথবা ব্যাংক লিখুন','নগদ');if(!how)return;let amount=Number(prompt('বিতরণের টাকার পরিমাণ',x.amount));if(!amount||amount<=0)return alert('সঠিক পরিমাণ দিন।');let cash=get('cash'),key=how.includes('ব্যাংক')?'bank':'hand';if(cash[key]<amount)return alert('এই হিসাবে পর্যাপ্ত টাকা নেই। ব্যাংক/নগদ ব্যালেন্স আগে আপডেট করুন।');cash[key]-=amount;put('cash',cash);x.status='বিতরণ সম্পন্ন';x.disbursed=amount;x.method=how;put('loans',a);alert('ঋণ বিতরণ রেকর্ড হয়েছে।');page('loans')}
-function updateCash(e){e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),c=get('cash'),k=d.type==='ব্যাংক ব্যালেন্স'?'bank':'hand',n=Number(d.amount);c[k]+=d.direction==='জমা'?n:-n;if(c[k]<0)return alert('ব্যালেন্স ঋণাত্মক হতে পারবে না।');put('cash',c);page('bank')}
-function addEntry(e,k){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.kind=k;d.date=new Date().toISOString().slice(0,10);let a=get('entries');a.push(d);put('entries',a);alert('হিসাব সংরক্ষিত হয়েছে।');page('incomeexpense')}
-function sendMessage(e){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.date=new Date().toISOString().slice(0,10);let a=get('messages');a.push(d);put('messages',a);alert('বার্তার রেকর্ড সংরক্ষিত হয়েছে; SMS পাঠানো হয়নি।');page('messages')}
-function saveSettings(e){e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),old=get('settings',{});put('settings',{...old,...d});$('appName').textContent=d.name;alert('সেটিংস সংরক্ষিত হয়েছে।')}
-function exportData(){let data={};['members','loans','payments','entries','cash','messages','settings'].forEach(k=>data[k]=get(k));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='smart-samity-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);Object.keys(d).forEach(k=>put(k,d[k]));alert('ব্যাকআপ ইমপোর্ট হয়েছে।');location.reload()}catch{alert('ফাইলটি সঠিক JSON নয়।')}};r.readAsText(f)}
-function filterRows(){let q=$('memberSearch').value.toLowerCase();document.querySelectorAll('tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')}
-</script>
-</body>
-</html>
+// ... existing code ...
+// ============================================================================
+// 8. SETTINGS MODULE (সমিতির নাম, লোগো, ভাষা, ব্যাংক, বিকাশ/নগদ, ক্যাশিয়ার তৈরি ও রিসেট)
+// ============================================================================
+function SettingsModule({
+  t,
+  lang,
+  settings,
+  cashiers,
+  members,
+  loans,
+  payments,
+  ledger,
+  smsLogs,
+  toggleLanguage,
+  handleImageUpload,
+  fbUser,
+  showToast
+}) {
+  const [form, setForm] = useState(settings);
+  const [cashierForm, setCashierForm] = useState({ name: '', mobile: '', password: '' });
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    setForm(settings);
+  }, [settings]);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (fbUser) {
+      await setDoc(
+        doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main_settings'),
+        form,
+        { merge: true }
+      );
+    }
+    showToast(
+      lang === 'bn'
+        ? 'সমিতির সেটিংস সফলভাবে সংরক্ষণ করা হয়েছে!'
+        : 'Society settings saved & synced across devices!'
+    );
+  };
+
+  const handleAddCashier = async (e) => {
+    e.preventDefault();
+    if (!cashierForm.name || !cashierForm.mobile || !cashierForm.password) return;
+    const newCashier = {
+      id: `cashier_${Date.now()}`,
+      cashierId: `CSH-${String(cashiers.length + 1).padStart(2, '0')}`,
+      ...cashierForm,
+      role: 'cashier'
+    };
+    if (fbUser) {
+      await setDoc(
+        doc(db, 'artifacts', appId, 'public', 'data', 'cashiers', newCashier.id),
+        newCashier
+      );
+    }
+    setCashierForm({ name: '', mobile: '', password: '' });
+    showToast(
+      lang === 'bn'
+        ? `ক্যাশিয়ার (${newCashier.name}) সফলভাবে তৈরি হয়েছে!`
+        : `Cashier (${newCashier.name}) created successfully!`
+    );
+  };
+
+  const handleResetAllToZero = async () => {
+    if (!fbUser) return;
+    try {
+      for (const m of members) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'members', m.id));
+      }
+      for (const l of loans) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'loans', l.id));
+      }
+      for (const p of payments) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'payments', p.id));
+      }
+      for (const item of ledger) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ledger', item.id));
+      }
+      for (const s of smsLogs) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'smsLogs', s.id));
+      }
+      await setDoc(
+        doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main_settings'),
+        ZERO_SETTINGS
+      );
+      setConfirmReset(false);
+      showToast(
+        lang === 'bn'
+          ? 'সব হিসাব ও ডাটা রিসেট হয়ে আবার শূন্য (৳০) থেকে শুরু হয়েছে!'
+          : 'All records wiped and reset to zero (৳0)!'
+      );
+    } catch (err) {
+      showToast('Error resetting data', 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-6 max-w-3xl mx-auto">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+          <div>
+            <h3 className="text-lg font-bold text-slate-800">{t.settings}</h3>
+            <p className="text-xs text-slate-500">
+              {lang === 'bn'
+                ? 'সমিতির নাম, লোগো, ভাষা এবং পেমেন্ট গেটওয়ে নম্বর পরিবর্তন করুন'
+                : 'Customize Society branding, language, bank & mobile banking accounts'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            className="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold"
+          >
+            {t.languageChange}: {lang === 'bn' ? 'বাংলা → English' : 'English → বাংলা'}
+          </button>
+        </div>
+
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {t.societyName} (বাংলা)
+              </label>
+              <input
+                type="text"
+                value={form.societyNameBn || ''}
+                onChange={(e) => setForm({ ...form, societyNameBn: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {t.societyName} (English)
+              </label>
+              <input
+                type="text"
+                value={form.societyNameEn || ''}
+                onChange={(e) => setForm({ ...form, societyNameEn: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+          </div>
+
+          {/* Logo Upload */}
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+            {form.logo ? (
+              <img src={form.logo} alt="Logo" className="w-14 h-14 rounded-xl object-cover border" />
+            ) : (
+              <div className="w-14 h-14 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xl">
+                স
+              </div>
+            )}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.logoUpload}</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) =>
+                  handleImageUpload(e.target.files[0], (url) => setForm({ ...form, logo: url }))
+                }
+                className="text-xs"
+              />
+            </div>
+          </div>
+
+          {/* Bank Information */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.bankInfo}</label>
+              <input
+                type="text"
+                placeholder={lang === 'bn' ? 'ব্যাংকের নাম লিখুন' : 'Enter Bank Name'}
+                value={form.bankName || ''}
+                onChange={(e) => setForm({ ...form, bankName: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {lang === 'bn' ? 'ব্যাংক একাউন্ট নম্বর' : 'Bank Account No'}
+              </label>
+              <input
+                type="text"
+                placeholder="0000000000"
+                value={form.bankAccountNo || ''}
+                onChange={(e) => setForm({ ...form, bankAccountNo: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {lang === 'bn' ? 'বিকাশ নম্বর (bKash)' : 'bKash Number'}
+              </label>
+              <input
+                type="text"
+                placeholder="017XXXXXXXX"
+                value={form.bkashNumber || ''}
+                onChange={(e) => setForm({ ...form, bkashNumber: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {lang === 'bn' ? 'নগদ নম্বর (Nagad)' : 'Nagad Number'}
+              </label>
+              <input
+                type="text"
+                placeholder="018XXXXXXXX"
+                value={form.nagadNumber || ''}
+                onChange={(e) => setForm({ ...form, nagadNumber: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg"
+          >
+            {t.saveSettings}
+          </button>
+        </form>
+      </div>
+
+      {/* Cashier Account Management (Create Cashier from Zero) */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h4 className="font-bold text-base text-slate-800 mb-1">
+          {lang === 'bn'
+            ? 'ক্যাশিয়ার অ্যাকাউন্ট তৈরি ও ব্যবস্থাপনা'
+            : 'Cashier Account Management'}
+        </h4>
+        <p className="text-xs text-slate-500 mb-4">
+          {lang === 'bn'
+            ? 'ঋণ বিতরণের জন্য ক্যাশিয়ার লগইন আইডি ও পাসওয়ার্ড তৈরি করুন'
+            : 'Create Cashier login credentials to disburse approved loans'}
+        </p>
+
+        <form onSubmit={handleAddCashier} className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+          <input
+            type="text"
+            required
+            placeholder={lang === 'bn' ? 'ক্যাশিয়ারের নাম' : 'Cashier Name'}
+            value={cashierForm.name}
+            onChange={(e) => setCashierForm({ ...cashierForm, name: e.target.value })}
+            className="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+          />
+          <input
+            type="text"
+            required
+            placeholder={lang === 'bn' ? 'মোবাইল নাম্বার' : 'Mobile No'}
+            value={cashierForm.mobile}
+            onChange={(e) => setCashierForm({ ...cashierForm, mobile: e.target.value })}
+            className="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+          />
+          <input
+            type="text"
+            required
+            placeholder={lang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}
+            value={cashierForm.password}
+            onChange={(e) => setCashierForm({ ...cashierForm, password: e.target.value })}
+            className="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+          />
+          <button
+            type="submit"
+            className="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white font-bold text-xs"
+          >
+            + {lang === 'bn' ? 'ক্যাশিয়ার যোগ করুন' : 'Add Cashier'}
+          </button>
+        </form>
+
+        {cashiers.length === 0 ? (
+          <p className="text-xs text-slate-400">
+            {lang === 'bn' ? 'এখনো কোনো ক্যাশিয়ার যুক্ত করা হয়নি।' : 'No cashier accounts created yet.'}
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {cashiers.map((c) => (
+              <div
+                key={c.id}
+                className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+              >
+                <div>
+                  <strong className="text-slate-800">{c.name}</strong> ({c.cashierId})
+                  <span className="text-slate-500 ml-2">Mobile: {c.mobile}</span>
+                </div>
+                <span className="font-mono bg-white px-2 py-1 rounded border">
+                  Pass: {c.password}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Reset All Data to Zero */}
+      <div className="bg-rose-50 rounded-2xl border border-rose-200 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h4 className="font-bold text-sm text-rose-900">
+            {lang === 'bn' ? 'সব ডাটা রিসেট করে শূন্য (৳০) করুন' : 'Reset All Data to Zero (৳0)'}
+          </h4>
+          <p className="text-xs text-rose-700">
+            {lang === 'bn'
+              ? 'সকল সদস্য, ঋণ, পেমেন্ট ও ব্যাংক ব্যালেন্স মুছে ফেলে আবার শূন্য থেকে শুরু করুন।'
+              : 'Wipe all members, loans, payments, and balances back to 0.'}
+          </p>
+        </div>
+        {!confirmReset ? (
+          <button
+            type="button"
+            onClick={() => setConfirmReset(true)}
+            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+          >
+            {lang === 'bn' ? 'রিসেট করুন' : 'Reset Everything'}
+          </button>
+        ) : (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleResetAllToZero}
+              className="px-4 py-2 rounded-xl bg-rose-700 text-white text-xs font-bold"
+            >
+              {lang === 'bn' ? 'হ্যাঁ, শূন্য করুন' : 'Confirm Wipe'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(false)}
+              className="px-3 py-2 rounded-xl bg-white text-slate-700 text-xs font-bold border"
+            >
+              {lang === 'bn' ? 'বাতিল' : 'Cancel'}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+// ... existing code ...
+```
