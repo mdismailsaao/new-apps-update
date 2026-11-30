@@ -1,0 +1,26 @@
+{
+  "short_name": "সমিতি অ্যাপ",
+  "name": "সমিতি ও ক্ষুদ্রঋণ ব্যবস্থাপনা সিস্টেম",
+  "description": "সদস্য ব্যবস্থাপনা, অনলাইন পেমেন্ট, ঋণ বিতরণ ও হিসাবরক্ষণ অ্যাপ",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#059669",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/",
+  "lang": "bn"
+}
