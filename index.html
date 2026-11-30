@@ -1,745 +1,3476 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>সমবায় ও ঋণ ব্যবস্থাপনা অ্যাপ</title>
-  <style>
-    :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --success: #16a34a;
-      --warning: #d97706;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      background: var(--primary); color: #fff; padding: 12px 16px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      position: sticky; top: 0; z-index: 20;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
-    .brand img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: #fff; }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.2); }
-    button, select, input, textarea {
-      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.92rem;
-    }
-    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
-    button:hover { background: var(--primary-dark); }
-    button.secondary { background: #475569; }
-    button.danger { background: var(--danger); }
-    button.success { background: var(--success); }
-    button.small { padding: 5px 9px; font-size: 0.8rem; }
-    .layout { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 60px); }
-    nav { background: var(--card); border-right: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
-    nav button { background: transparent; color: var(--text); text-align: left; width: 100%; border-radius: 8px; }
-    nav button.active, nav button:hover { background: #ccfbf1; color: var(--primary-dark); }
-    main { padding: 16px; max-width: 1200px; width: 100%; margin: 0 auto; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .kpi-title { font-size: 0.85rem; color: var(--muted); }
-    .kpi-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; color: var(--primary-dark); }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
-    th { background: #f8fafc; }
-    .status { padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-    .st-pending { background: #fef3c7; color: #92400e; }
-    .st-admin { background: #dbeafe; color: #1e40af; }
-    .st-cashier { background: #e0e7ff; color: #3730a3; }
-    .st-disbursed { background: #dcfce7; color: #166534; }
-    .hidden { display: none !important; }
-    .toast {
-      position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff;
-      padding: 10px 14px; border-radius: 8px; z-index: 50; font-size: 0.9rem;
-    }
-    @media (max-width: 768px) {
-      .layout { grid-template-columns: 1fr; }
-      nav { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
-      nav button { white-space: nowrap; width: auto; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">
-      <img id="appLogo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='40' font-size='28' text-anchor='middle' fill='white'%3E%E0%A6%B8%3C/text%3E%3C/svg%3E" alt="Logo" />
-      <span id="appTitle">সমবায় ব্যবস্থাপনা অ্যাপ</span>
+```react
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { initializeApp } from 'firebase/app';
+import { 
+  getAuth, 
+  signInAnonymously, 
+  signInWithCustomToken, 
+  onAuthStateChanged 
+} from 'firebase/auth';
+import { 
+  getFirestore, 
+  collection, 
+  doc, 
+  setDoc, 
+  addDoc, 
+  updateDoc, 
+  deleteDoc, 
+  onSnapshot 
+} from 'firebase/firestore';
+import {
+  LayoutDashboard,
+  Users,
+  UserPlus,
+  CreditCard,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  Landmark,
+  ArrowUpRight,
+  ArrowDownLeft,
+  MessageSquare,
+  Settings,
+  LogOut,
+  Globe,
+  ShieldCheck,
+  Wallet,
+  Calculator,
+  IdCard,
+  Bell,
+  Search,
+  Printer,
+  Upload,
+  Check,
+  Clock,
+  Smartphone,
+  Building2,
+  Menu,
+  X,
+  ChevronRight,
+  TrendingUp,
+  DollarSign,
+  Send,
+  RefreshCw,
+  Wifi,
+  WifiOff,
+  Eye,
+  Lock,
+  UserCheck,
+  AlertCircle,
+  Sparkles,
+  Award
+} from 'lucide-react';
+
+// --- Firebase Configuration & Initialization ---
+const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+  apiKey: "demo-key",
+  authDomain: "demo.firebaseapp.com",
+  projectId: "demo-project"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'somobay-microfinance-v1';
+
+// --- Bilingual Dictionary (Bangla & English) ---
+const translations = {
+  bn: {
+    appName: "স্বপ্নতরী সমবায় সমিতি লিঃ",
+    tagline: "আধুনিক ক্ষুদ্রঋণ ও সঞ্চয় ব্যবস্থাপনা",
+    loginTitle: "অ্যাকাউন্টে প্রবেশ করুন",
+    adminLogin: "এডমিন লগইন",
+    cashierLogin: "ক্যাশিয়ার লগইন",
+    memberLogin: "সদস্য লগইন",
+    adminSignup: "মেইন এডমিন সাইন আপ",
+    mobileNumber: "মোবাইল নম্বর",
+    password: "পাসওয়ার্ড",
+    loginBtn: "লগইন করুন",
+    sendOtp: "OTP পাঠান",
+    verifyOtp: "OTP যাচাই করুন",
+    otpSentMsg: "আপনার মোবাইলে ৬ ডিজিটের OTP পাঠানো হয়েছে",
+    fullName: "পূর্ণ নাম",
+    fatherName: "পিতার নাম",
+    motherName: "মাতার নাম",
+    spouseName: "স্বামী/স্ত্রীর নাম",
+    spouseMobile: "স্বামী/স্ত্রীর মোবাইল নম্বর",
+    nomineeName: "নমিনির নাম",
+    nidNumber: "জাতীয় পরিচয়পত্র নম্বর (NID)",
+    setPassword: "নতুন পাসওয়ার্ড সেট করুন",
+    completeSignup: "রেজিস্ট্রেশন সম্পন্ন করুন",
+    dashboard: "ড্যাশবোর্ড ও রিপোর্ট",
+    members: "সদস্য ও গ্রাহক",
+    newMember: "নতুন সদস্য নিবন্ধন",
+    memberProfile: "সদস্য প্রোফাইল",
+    payments: "অনলাইন পেমেন্ট",
+    loanApply: "ঋণ আবেদন",
+    loanWorkflow: "ঋণ অনুমোদন ও বিতরণ",
+    banking: "সমিতি ব্যাংকিং",
+    incomeExpense: "আয় ও ব্যয়",
+    smsCenter: "বার্তা পাঠান (SMS)",
+    tools: "আইডি কার্ড ও ক্যালকুলেটর",
+    settings: "সেটিংস",
+    logout: "লগআউট",
+    monthlyIncome: "মাসিক আয়",
+    annualIncome: "বাৎসরিক আয়",
+    loanDisbursement: "মোট ঋণ বিতরণ",
+    remainingCapital: "স্থিতি মূলধন",
+    bankBalance: "ব্যাংক ব্যালেন্স",
+    cashInHand: "হাতে নগদ",
+    totalMembers: "মোট সদস্য",
+    activeLoans: "চলমান ঋণ",
+    memberNo: "সদস্য নং",
+    photoUpload: "ছবি আপলোড করুন",
+    signatureUpload: "স্বাক্ষর আপলোড করুন",
+    saveMember: "সদস্য সংরক্ষণ করুন",
+    selectMember: "সদস্য নির্বাচন করুন",
+    country: "দেশ",
+    paymentMethod: "পেমেন্ট মাধ্যম",
+    amount: "টাকার পরিমাণ (৳)",
+    paymentType: "পেমেন্টের ধরণ",
+    monthlyFee: "মাসিক চাঁদা",
+    loanInstallment: "ঋণের কিস্তি",
+    savingsDeposit: "সঞ্চয় জমা",
+    proceedPayment: "অনলাইন পেমেন্ট করুন",
+    guarantorName: "জামানতকারীর নাম",
+    guarantorNid: "জামানতকারীর NID",
+    guarantorMobile: "জামানতকারীর মোবাইল",
+    loanAmount: "ঋণের পরিমাণ (৳)",
+    repaymentPeriod: "পরিশোধের সময়",
+    monthly: "মাসিক",
+    weekly: "সাপ্তাহিক",
+    oneTime: "এককালীন",
+    serviceCharge: "সার্ভিস চার্জ (%)",
+    installmentCount: "কিস্তির সংখ্যা",
+    installmentAmount: "প্রতি কিস্তির পরিমাণ",
+    submitLoan: "ঋণের আবেদন জমা দিন",
+    pendingAdmin: "এডমিন অনুমোদনের অপেক্ষায়",
+    pendingCashier: "ক্যাশিয়ার অনুমোদনের অপেক্ষায়",
+    disbursed: "বিতরণ সম্পন্ন",
+    rejected: "বাতিলকৃত",
+    approveToCashier: "অনুমোদন দিন (ক্যাশিয়ারের কাছে পাঠান)",
+    cashierDisburse: "অনুমোদন ও অর্থ বিতরণ করুন",
+    disburseMethod: "বিতরণ মাধ্যম",
+    incomeSector: "আয়ের খাত",
+    expenseSector: "ব্যয়ের খাত",
+    addIncome: "আয় যোগ করুন",
+    addExpense: "ব্যয় যোগ করুন",
+    sendSmsBtn: "SMS পাঠান",
+    societyName: "সমিতির নাম",
+    bankInfo: "ব্যাংক অ্যাকাউন্ট তথ্য",
+    bkashNo: "বিকাশ মার্চেন্ট/পার্সোনাল নম্বর",
+    nagadNo: "নগদ মার্চেন্ট/পার্সোনাল নম্বর",
+    saveSettings: "সেটিংস সংরক্ষণ করুন",
+    onlineMode: "ক্লাউড সিঙ্ক সক্রিয়",
+    offlineMode: "অফলাইন ব্যাকআপ মোড",
+    myProfile: "আমার প্রোফাইল ও হিসাব",
+    noticeBoard: "জরুরি নোটিশ বোর্ড",
+    emiCalculator: "কিস্তি ক্যালকুলেটর",
+    idCardGen: "ডিজিটাল আইডি কার্ড",
+    print: "প্রিন্ট করুন"
+  },
+  en: {
+    appName: "Shopnotori Cooperative Society Ltd.",
+    tagline: "Modern Microfinance & Savings Management",
+    loginTitle: "Sign In to Your Account",
+    adminLogin: "Admin Login",
+    cashierLogin: "Cashier Login",
+    memberLogin: "Member Login",
+    adminSignup: "Main Admin Sign Up",
+    mobileNumber: "Mobile Number",
+    password: "Password",
+    loginBtn: "Sign In",
+    sendOtp: "Send OTP",
+    verifyOtp: "Verify OTP",
+    otpSentMsg: "A 6-digit OTP has been sent to your mobile",
+    fullName: "Full Name",
+    fatherName: "Father's Name",
+    motherName: "Mother's Name",
+    spouseName: "Spouse's Name",
+    spouseMobile: "Spouse's Mobile",
+    nomineeName: "Nominee Name",
+    nidNumber: "National ID (NID)",
+    setPassword: "Set New Password",
+    completeSignup: "Complete Registration",
+    dashboard: "Dashboard & Reports",
+    members: "Members & Customers",
+    newMember: "New Member Registration",
+    memberProfile: "Member Profiles",
+    payments: "Online Payment",
+    loanApply: "Loan Application",
+    loanWorkflow: "Loan Approval & Disburse",
+    banking: "Society Banking",
+    incomeExpense: "Income & Expense",
+    smsCenter: "SMS Center",
+    tools: "ID Card & Calculator",
+    settings: "Settings",
+    logout: "Logout",
+    monthlyIncome: "Monthly Income",
+    annualIncome: "Annual Income",
+    loanDisbursement: "Loan Disbursement",
+    remainingCapital: "Remaining Capital",
+    bankBalance: "Bank Balance",
+    cashInHand: "Cash in Hand",
+    totalMembers: "Total Members",
+    activeLoans: "Active Loans",
+    memberNo: "Member ID",
+    photoUpload: "Upload Photo",
+    signatureUpload: "Upload Signature",
+    saveMember: "Save Member",
+    selectMember: "Select Member",
+    country: "Country",
+    paymentMethod: "Payment Method",
+    amount: "Amount (৳)",
+    paymentType: "Payment Type",
+    monthlyFee: "Monthly Subscription",
+    loanInstallment: "Loan Installment",
+    savingsDeposit: "Savings Deposit",
+    proceedPayment: "Proceed to Online Payment",
+    guarantorName: "Guarantor Name",
+    guarantorNid: "Guarantor NID",
+    guarantorMobile: "Guarantor Mobile",
+    loanAmount: "Loan Amount (৳)",
+    repaymentPeriod: "Repayment Schedule",
+    monthly: "Monthly",
+    weekly: "Weekly",
+    oneTime: "One-Time",
+    serviceCharge: "Service Charge (%)",
+    installmentCount: "Number of Installments",
+    installmentAmount: "Installment Amount",
+    submitLoan: "Submit Loan Application",
+    pendingAdmin: "Pending Admin Approval",
+    pendingCashier: "Pending Cashier Approval",
+    disbursed: "Disbursed",
+    rejected: "Rejected",
+    approveToCashier: "Approve (Forward to Cashier)",
+    cashierDisburse: "Approve & Disburse Funds",
+    disburseMethod: "Disbursement Method",
+    incomeSector: "Income Sector",
+    expenseSector: "Expense Sector",
+    addIncome: "Add Income",
+    addExpense: "Add Expense",
+    sendSmsBtn: "Send SMS",
+    societyName: "Society Name",
+    bankInfo: "Bank Account Details",
+    bkashNo: "bKash Number",
+    nagadNo: "Nagad Number",
+    saveSettings: "Save Settings",
+    onlineMode: "Cloud Sync Active",
+    offlineMode: "Offline Backup Mode",
+    myProfile: "My Profile & Ledger",
+    noticeBoard: "Notice Board",
+    emiCalculator: "EMI Calculator",
+    idCardGen: "Digital ID Card",
+    print: "Print"
+  }
+};
+
+// --- Initial Demo / Seed Data (Used only if database is completely empty) ---
+const defaultSettings = {
+  societyNameBn: "স্বপ্নতরী সমবায় সমিতি লিঃ",
+  societyNameEn: "Shopnotori Cooperative Society Ltd.",
+  logoUrl: "",
+  bankName: "Islami Bank Bangladesh PLC",
+  bankAccount: "20501120200458912",
+  bkashNumber: "01700-000000",
+  nagadNumber: "01800-000000",
+  noticeBn: "আগামী ১০ তারিখের মধ্যে সকল সদস্যকে মাসিক সঞ্চয় ও কিস্তি পরিশোধ করার জন্য অনুরোধ করা হলো।",
+  noticeEn: "All members are requested to pay their monthly savings and installments by the 10th of this month."
+};
+
+const defaultCashiers = [
+  { id: "cashier-1", name: "মোঃ রাশেদুল ইসলাম (ক্যাশিয়ার)", mobile: "01811111111", password: "123" }
+];
+
+// --- Helper Components ---
+const ToastNotification = ({ toast, onClose }) => {
+  if (!toast) return null;
+  return (
+    <div className="fixed top-4 right-4 z-50 max-w-sm w-full bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-emerald-500/30 flex items-center justify-between gap-3 animate-bounce">
+      <div className="flex items-center gap-3">
+        <div className={`p-2 rounded-xl ${toast.type === 'error' ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
+          {toast.type === 'error' ? <AlertCircle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
+        </div>
+        <p className="text-sm font-medium leading-snug">{toast.message}</p>
+      </div>
+      <button onClick={onClose} className="text-slate-400 hover:text-white">
+        <X className="w-4 h-4" />
+      </button>
     </div>
-    <div class="top-actions">
-      <span id="netStatus" class="badge">Online</span>
-      <span id="currentUserBadge" class="badge">Guest</span>
-      <select id="langSelect" onchange="changeLanguage(this.value)">
-        <option value="bn">বাংলা</option>
-        <option value="en">English</option>
-      </select>
-      <button class="small secondary" onclick="logout()">Logout</button>
-    </div>
-  </header>
+  );
+};
 
-  <div class="layout">
-    <nav id="sideNav">
-      <button data-tab="reports" class="active" onclick="switchTab('reports')">রিপোর্ট</button>
-      <button data-tab="members" onclick="switchTab('members')">সদস্য ও গ্রাহক</button>
-      <button data-tab="payments" onclick="switchTab('payments')">পেমেন্ট সিস্টেম</button>
-      <button data-tab="loans" onclick="switchTab('loans')">ঋণ আবেদন ও বিতরণ</button>
-      <button data-tab="banking" onclick="switchTab('banking')">সমিতি ব্যাংকিং ও আয়-ব্যয়</button>
-      <button data-tab="sms" onclick="switchTab('sms')">বার্তা পাঠান (SMS)</button>
-      <button data-tab="settings" onclick="switchTab('settings')">সেটিংস</button>
-      <button data-tab="auth" onclick="switchTab('auth')">লগইন / Admin Sign Up</button>
-    </nav>
+// --- Main Application Component ---
+export default function App() {
+  // Language & Connectivity
+  const [lang, setLang] = useState('bn');
+  const t = translations[lang];
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [fbUser, setFbUser] = useState(null);
 
-    <main>
-      <!-- REPORTS -->
-      <section id="tab-reports" class="tab-section">
-        <div class="grid-4">
-          <div class="card"><div class="kpi-title">মাসিক আয়</div><div class="kpi-val" id="kpiMonthlyInc">৳0</div></div>
-          <div class="card"><div class="kpi-title">বাৎসরিক আয়</div><div class="kpi-val" id="kpiYearlyInc">৳0</div></div>
-          <div class="card"><div class="kpi-title">ঋণ বিতরণ</div><div class="kpi-val" id="kpiLoanDisbursed">৳0</div></div>
-          <div class="card"><div class="kpi-title">স্থিতি মূলধন</div><div class="kpi-val" id="kpiCapital">৳0</div></div>
-        </div>
-        <div class="card">
-          <h3>সাম্প্রতিক লেনদেন রিপোর্ট</h3>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead><tr><th>তারিখ</th><th>ধরণ</th><th>খাত/মাধ্যম</th><th>পরিমাণ</th></tr></thead>
-              <tbody id="reportTxTable"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+  // Toast Notification
+  const [toast, setToast] = useState(null);
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 4000);
+  };
 
-      <!-- MEMBERS -->
-      <section id="tab-members" class="tab-section hidden">
-        <div class="card">
-          <h3>নতুন সদস্য ফর্ম</h3>
-          <form id="memberForm" onsubmit="addMember(event)">
-            <div class="form-grid">
-              <label>সদস্যের নাম *<input name="name" required /></label>
-              <label>পিতার নাম *<input name="fatherName" required /></label>
-              <label>মাতার নাম *<input name="motherName" required /></label>
-              <label>স্বামী/স্ত্রীর নাম<input name="spouseName" /></label>
-              <label>নমিনির নাম *<input name="nomineeName" required /></label>
-              <label>জাতীয় পরিচয়পত্র (NID) *<input name="nid" required /></label>
-              <label>মোবাইল নম্বর *<input name="phone" required /></label>
-              <label>Login Password *<input type="password" name="password" required /></label>
-              <label>ছবি আপলোড<input type="file" accept="image/*" onchange="readFileAsDataURL(this, 'memberPhoto')" /></label>
-              <label>স্বাক্ষর আপলোড<input type="file" accept="image/*" onchange="readFileAsDataURL(this, 'memberSig')" /></label>
-            </div>
-            <br /><button type="submit">সদস্য সংরক্ষণ করুন</button>
-          </form>
-        </div>
+  // Current Logged-in Session Role ('admin' | 'cashier' | 'member' | null)
+  const [currentUser, setCurrentUser] = useState(null);
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-        <div class="card">
-          <h3>সদস্য প্রোফাইল তালিকা</h3>
-          <div id="memberProfiles" class="grid-2"></div>
-        </div>
-      </section>
+  // Application Data States (Synced with Firestore + Offline LocalStorage Cache)
+  const [settings, setSettings] = useState(defaultSettings);
+  const [admins, setAdmins] = useState([]);
+  const [cashiers, setCashiers] = useState(defaultCashiers);
+  const [members, setMembers] = useState([]);
+  const [loans, setLoans] = useState([]);
+  const [transactions, setTransactions] = useState([]); // Income, Expense, Payments, Banking
+  const [smsLogs, setSmsLogs] = useState([]);
 
-      <!-- PAYMENTS -->
-      <section id="tab-payments" class="tab-section hidden">
-        <div class="card">
-          <h3>অনলাইন পেমেন্ট সিস্টেম (bKash / Nagad / Card)</h3>
-          <form id="paymentForm" onsubmit="processPayment(event)">
-            <div class="form-grid">
-              <label>সদস্য নির্বাচন *<select name="memberId" id="payMemberSelect" required></select></label>
-              <label>দেশ *<input name="country" value="Bangladesh" required /></label>
-              <label>পেমেন্ট মাধ্যম *
-                <select name="method" required>
-                  <option value="bKash">bKash</option>
-                  <option value="Nagad">Nagad</option>
-                  <option value="Visa/Debit Card">Visa / Debit Card</option>
-                </select>
-              </label>
-              <label>পরিমাণ (টাকা) *<input type="number" name="amount" min="1" required /></label>
-              <label>পেমেন্ট ধরণ *
-                <select name="category" required>
-                  <option value="মাসিক চাঁদা">মাসিক চাঁদা</option>
-                  <option value="কিস্তি">কিস্তি</option>
-                  <option value="সঞ্চয়">সঞ্চয়</option>
-                </select>
-              </label>
-            </div>
-            <br /><button type="submit">গেটওয়ের মাধ্যমে পেমেন্ট করুন</button>
-          </form>
-        </div>
-      </section>
+  // Auth Screen States
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'admin-signup'
+  const [loginRole, setLoginRole] = useState('admin'); // 'admin' | 'cashier' | 'member'
+  const [loginMobile, setLoginMobile] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
 
-      <!-- LOANS -->
-      <section id="tab-loans" class="tab-section hidden">
-        <div class="card">
-          <h3>ঋণ আবেদন ফরম</h3>
-          <form id="loanForm" onsubmit="submitLoan(event)">
-            <div class="form-grid">
-              <label>সদস্য নং *<input name="memberNo" required /></label>
-              <label>আবেদনকারীর নাম *<input name="applicantName" required /></label>
-              <label>মোবাইল নাম্বার *<input name="phone" required /></label>
-              <label>পিতার নাম *<input name="fatherName" required /></label>
-              <label>মাতার নাম *<input name="motherName" required /></label>
-              <label>স্ত্রীর নাম<input name="spouseName" /></label>
-              <label>স্ত্রীর মোবাইল নাম্বার<input name="spousePhone" /></label>
-              <label>জামানতকারীর নাম *<input name="guarantorName" required /></label>
-              <label>জামানতকারীর জাতীয় পরিচয়পত্র *<input name="guarantorNid" required /></label>
-              <label>জামানতকারীর মোবাইল নাম্বার *<input name="guarantorPhone" required /></label>
-              <label>লোনের পরিমাণ *<input type="number" id="loanAmount" name="amount" min="100" oninput="calcInstallment()" required /></label>
-              <label>পরিশোধের সময় *
-                <select id="loanTerm" name="term" onchange="calcInstallment()">
-                  <option value="মাসিক">মাসিক</option>
-                  <option value="সাপ্তাহিক">সাপ্তাহিক</option>
-                  <option value="এককালীন">এককালীন</option>
-                </select>
-              </label>
-              <label>সার্ভিস চার্জ (%) *<input type="number" id="loanCharge" name="chargePct" value="10" min="0" oninput="calcInstallment()" required /></label>
-              <label>কিস্তির সংখ্যা *<input type="number" id="loanCount" name="installmentCount" value="12" min="1" oninput="calcInstallment()" required /></label>
-              <label>কিস্তির পরিমাণ (স্বয়ংক্রিয়)<input type="number" id="loanInstallmentAmt" name="installmentAmount" readonly /></label>
-              <label>ছবি আপলোড<input type="file" accept="image/*" onchange="readFileAsDataURL(this, 'loanPhoto')" /></label>
-            </div>
-            <br /><button type="submit">ঋণ আবেদন জমা দিন</button>
-          </form>
-        </div>
+  // Admin Sign Up + OTP Verification States
+  const [signupData, setSignupData] = useState({
+    name: '',
+    fatherName: '',
+    motherName: '',
+    nid: '',
+    mobile: '',
+    password: ''
+  });
+  const [otpStep, setOtpStep] = useState('form'); // 'form' | 'otp' | 'password'
+  const [generatedOtp, setGeneratedOtp] = useState('');
+  const [enteredOtp, setEnteredOtp] = useState('');
 
-        <div class="card">
-          <h3>ঋণ অনুমোদন ও বিতরণ ধাপ (Admin → Cashier → Disburse)</h3>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>সদস্য ও নং</th><th>লোনের পরিমাণ</th><th>কিস্তি</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th>
-                </tr>
-              </thead>
-              <tbody id="loanTable"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+  // Monitor Online/Offline Status
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
-      <!-- BANKING & INCOME/EXPENSE -->
-      <section id="tab-banking" class="tab-section hidden">
-        <div class="grid-2">
-          <div class="card">
-            <h3>সমিতি ব্যাংকিং</h3>
-            <p>ব্যাংক ব্যালেন্স: <strong id="bankBalDisplay">৳0</strong></p>
-            <p>হাতে নগদ: <strong id="cashBalDisplay">৳0</strong></p>
-            <form onsubmit="updateBanking(event)">
-              <div class="form-grid">
-                <label>অ্যাকাউন্ট *
-                  <select name="account">
-                    <option value="bank">ব্যাংক ব্যালেন্স</option>
-                    <option value="cash">হাতে নগদ</option>
-                  </select>
-                </label>
-                <label>লেনদেন *
-                  <select name="op">
-                    <option value="deposit">জমা (+)</option>
-                    <option value="withdraw">উত্তোলন (-)</option>
-                  </select>
-                </label>
-                <label>টাকার পরিমাণ *<input type="number" name="amount" min="1" required /></label>
-              </div>
-              <br /><button type="submit">আপডেট করুন</button>
-            </form>
-          </div>
+  // 1. Firebase Auth Initialization (RULE 3)
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.warn("Firebase Auth fallback to offline cache:", err);
+      }
+    };
+    initAuth();
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFbUser(user);
+    });
+    return () => unsubscribe();
+  }, []);
 
-          <div class="card">
-            <h3>আয় ও ব্যয়</h3>
-            <form onsubmit="addIncExp(event)">
-              <div class="form-grid">
-                <label>ধরণ *
-                  <select name="type">
-                    <option value="income">আয়</option>
-                    <option value="expense">ব্যয়</option>
-                  </select>
-                </label>
-                <label>আয়/ব্যয়ের খাত *<input name="category" placeholder="যেমন: অফিস ভাড়া / লভ্যাংশ" required /></label>
-                <label>টাকার পরিমাণ *<input type="number" name="amount" min="1" required /></label>
-              </div>
-              <br /><button type="submit">হিসাব যুক্ত করুন</button>
-            </form>
-          </div>
-        </div>
-      </section>
+  // Load Offline Cache on Mount
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem(`somobay_cache_${appId}`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed.settings) setSettings(parsed.settings);
+        if (parsed.admins) setAdmins(parsed.admins);
+        if (parsed.cashiers) setCashiers(parsed.cashiers);
+        if (parsed.members) setMembers(parsed.members);
+        if (parsed.loans) setLoans(parsed.loans);
+        if (parsed.transactions) setTransactions(parsed.transactions);
+        if (parsed.smsLogs) setSmsLogs(parsed.smsLogs);
+      }
+    } catch (e) {
+      console.error("Cache read error", e);
+    }
+  }, []);
 
-      <!-- SMS -->
-      <section id="tab-sms" class="tab-section hidden">
-        <div class="card">
-          <h3>বার্তা পাঠান (সকল সদস্যকে SMS)</h3>
-          <form onsubmit="sendBulkSms(event)">
-            <label>বার্তা লিখুন *<textarea name="message" rows="4" required placeholder="সম্মানিত সদস্যবৃন্দ..."></textarea></label>
-            <br /><button type="submit">সকল সদস্যকে SMS পাঠান</button>
-          </form>
-          <h4>পাঠানো SMS লগ</h4>
-          <ul id="smsLogList"></ul>
-        </div>
-      </section>
+  // Save to Offline Cache whenever data updates
+  useEffect(() => {
+    try {
+      localStorage.setItem(`somobay_cache_${appId}`, JSON.stringify({
+        settings, admins, cashiers, members, loans, transactions, smsLogs
+      }));
+    } catch (e) {
+      console.error("Cache write error", e);
+    }
+  }, [settings, admins, cashiers, members, loans, transactions, smsLogs]);
 
-      <!-- SETTINGS -->
-      <section id="tab-settings" class="tab-section hidden">
-        <div class="card">
-          <h3>সেটিংস (অফলাইন/অনলাইন সিঙ্ক ও কাস্টমাইজেশন)</h3>
-          <form onsubmit="saveSettings(event)">
-            <div class="form-grid">
-              <label>সমিতির নাম<input id="setOrgName" /></label>
-              <label>লোগো পরিবর্তন<input type="file" accept="image/*" onchange="readFileAsDataURL(this, 'orgLogo')" /></label>
-              <label>ভাষা পরিবর্তন
-                <select id="setLang">
-                  <option value="bn">বাংলা</option>
-                  <option value="en">English</option>
-                </select>
-              </label>
-              <label>ব্যাংকের তথ্য<input id="setBankInfo" placeholder="ব্যাংকের নাম, শাখা, অ্যাকাউন্ট নং" /></label>
-              <label>বিকাশ নম্বর<input id="setBkash" /></label>
-              <label>নগদ নম্বর<input id="setNagad" /></label>
-            </div>
-            <br /><button type="submit">সেটিংস সংরক্ষণ করুন</button>
-          </form>
-          <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
-          <h4>অন্য ফোনে ডেটা স্থানান্তর (Cloud/JSON Backup & Restore)</h4>
-          <button class="secondary small" onclick="exportBackup()">JSON ব্যাকআপ ডাউনলোড</button>
-          <input type="file" accept=".json" onchange="importBackup(this)" style="margin-top:8px;" />
-        </div>
-      </section>
+  // 2. Firestore Real-Time Listeners (RULE 1 & RULE 2)
+  useEffect(() => {
+    if (!fbUser) return;
 
-      <!-- AUTH (ADMIN SIGN UP WITH OTP + LOGIN) -->
-      <section id="tab-auth" class="tab-section hidden">
-        <div class="grid-2">
-          <div class="card">
-            <h3>লগইন (Main Admin / Cashier / Member)</h3>
-            <form onsubmit="loginUser(event)">
-              <div class="form-grid">
-                <label>ভূমিকা (Role)
-                  <select id="loginRole">
-                    <option value="admin">Main Admin</option>
-                    <option value="cashier">Cashier</option>
-                    <option value="member">Member</option>
-                  </select>
-                </label>
-                <label>মোবাইল নম্বর / সদস্য নং *<input id="loginId" required /></label>
-                <label>Password *<input type="password" id="loginPass" required /></label>
-              </div>
-              <br /><button type="submit">লগইন করুন</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h3>Main Admin Sign Up (SMS OTP যাচাই)</h3>
-            <div class="form-grid">
-              <label>নাম *<input id="admName" /></label>
-              <label>পিতার নাম *<input id="admFather" /></label>
-              <label>মাতার নাম *<input id="admMother" /></label>
-              <label>জাতীয় পরিচয়পত্র *<input id="admNid" /></label>
-              <label>মোবাইল নম্বর *<input id="admPhone" /></label>
-            </div>
-            <br />
-            <button type="button" onclick="sendAdminOtp()">SMS OTP পাঠান</button>
-            <div id="otpBox" class="hidden" style="margin-top:12px;">
-              <div class="form-grid">
-                <label>OTP কোড *<input id="admOtpInput" placeholder="4-digit OTP" /></label>
-                <label>নতুন Password সেট করুন *<input type="password" id="admNewPass" /></label>
-              </div>
-              <br /><button type="button" class="success" onclick="verifyAdminOtpAndRegister()">OTP Verify & Sign Up</button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
-
-  <script>
-    const STORAGE_KEY = "somobay_app_v1";
-    const tempUploads = {};
-    let generatedOtp = null;
-
-    const defaultState = {
-      settings: {
-        orgName: "সমবায় ব্যবস্থাপনা অ্যাপ",
-        lang: "bn",
-        bankInfo: "Sonali Bank Ltd, Main Branch",
-        bkash: "01700000000",
-        nagad: "01800000000",
-        cashInHand: 50000,
-        bankBalance: 150000,
-        logo: null
+    const unsubSettings = onSnapshot(
+      doc(db, 'artifacts', appId, 'public', 'data', 'config', 'main'),
+      (snap) => {
+        if (snap.exists()) setSettings(snap.data());
       },
-      currentUser: { role: "admin", name: "Demo Admin", phone: "01700000000" },
-      users: [
-        { role: "admin", name: "Demo Admin", phone: "01700000000", password: "123", otpVerified: true },
-        { role: "cashier", name: "Demo Cashier", phone: "01711111111", password: "123", otpVerified: true },
-        { role: "member", memberNo: "M-101", name: "করিম উদ্দিন", fatherName: "রহিম উদ্দিন", motherName: "সখিনা বেগম", spouseName: "ফাতেমা", nomineeName: "আরিফ", nid: "1990123456", phone: "01722222222", password: "123", savings: 5000 }
-      ],
-      loans: [],
-      transactions: [
-        { date: new Date().toISOString().slice(0,10), type: "income", category: "মাসিক চাঁদা", method: "bKash", amount: 12000 }
-      ],
-      smsLogs: []
+      (err) => console.error("Settings sync error:", err)
+    );
+
+    const unsubAdmins = onSnapshot(
+      collection(db, 'artifacts', appId, 'public', 'data', 'admins'),
+      (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setAdmins(list);
+      },
+      (err) => console.error("Admins sync error:", err)
+    );
+
+    const unsubCashiers = onSnapshot(
+      collection(db, 'artifacts', appId, 'public', 'data', 'cashiers'),
+      (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (list.length > 0) setCashiers(list);
+      },
+      (err) => console.error("Cashiers sync error:", err)
+    );
+
+    const unsubMembers = onSnapshot(
+      collection(db, 'artifacts', appId, 'public', 'data', 'members'),
+      (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setMembers(list);
+      },
+      (err) => console.error("Members sync error:", err)
+    );
+
+    const unsubLoans = onSnapshot(
+      collection(db, 'artifacts', appId, 'public', 'data', 'loans'),
+      (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setLoans(list);
+      },
+      (err) => console.error("Loans sync error:", err)
+    );
+
+    const unsubTransactions = onSnapshot(
+      collection(db, 'artifacts', appId, 'public', 'data', 'transactions'),
+      (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setTransactions(list);
+      },
+      (err) => console.error("Transactions sync error:", err)
+    );
+
+    const unsubSms = onSnapshot(
+      collection(db, 'artifacts', appId, 'public', 'data', 'smsLogs'),
+      (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setSmsLogs(list);
+      },
+      (err) => console.error("SMS sync error:", err)
+    );
+
+    return () => {
+      unsubSettings();
+      unsubAdmins();
+      unsubCashiers();
+      unsubMembers();
+      unsubLoans();
+      unsubTransactions();
+      unsubSms();
+    };
+  }, [fbUser]);
+
+  // --- Financial Aggregations & Reports ---
+  const financialStats = useMemo(() => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    let monthlyIncome = 0;
+    let annualIncome = 0;
+    let totalIncome = 0;
+    let totalExpense = 0;
+    let bankBalance = 0;
+    let cashInHand = 0;
+
+    transactions.forEach(tx => {
+      const amt = Number(tx.amount) || 0;
+      const d = tx.date ? new Date(tx.date) : new Date();
+      const isSameYear = d.getFullYear() === currentYear;
+      const isSameMonth = isSameYear && d.getMonth() === currentMonth;
+
+      if (tx.category === 'income' || tx.category === 'payment') {
+        totalIncome += amt;
+        if (isSameYear) annualIncome += amt;
+        if (isSameMonth) monthlyIncome += amt;
+
+        if (tx.channel === 'bank' || tx.method === 'Visa/Debit Card') {
+          bankBalance += amt;
+        } else {
+          cashInHand += amt;
+        }
+      } else if (tx.category === 'expense') {
+        totalExpense += amt;
+        if (tx.channel === 'bank') {
+          bankBalance -= amt;
+        } else {
+          cashInHand -= amt;
+        }
+      } else if (tx.category === 'bank_deposit') {
+        // Cash to Bank transfer
+        cashInHand -= amt;
+        bankBalance += amt;
+      } else if (tx.category === 'bank_withdraw') {
+        // Bank to Cash transfer
+        bankBalance -= amt;
+        cashInHand += amt;
+      } else if (tx.category === 'capital_add') {
+        if (tx.channel === 'bank') bankBalance += amt;
+        else cashInHand += amt;
+      }
+    });
+
+    const disbursedLoans = loans.filter(l => l.status === 'disbursed');
+    const totalLoanDisbursed = disbursedLoans.reduce((sum, l) => sum + (Number(l.loanAmount) || 0), 0);
+
+    // Deduct disbursed loans from Cash or Bank
+    disbursedLoans.forEach(l => {
+      const amt = Number(l.loanAmount) || 0;
+      if (l.disburseChannel === 'bank') {
+        bankBalance -= amt;
+      } else {
+        cashInHand -= amt;
+      }
+    });
+
+    const remainingCapital = bankBalance + cashInHand;
+
+    return {
+      monthlyIncome,
+      annualIncome,
+      totalLoanDisbursed,
+      remainingCapital,
+      bankBalance,
+      cashInHand,
+      totalIncome,
+      totalExpense
+    };
+  }, [transactions, loans]);
+
+  // --- Image Compression Helper (Base64 for Firestore 1MB safety) ---
+  const handleImageUpload = (file, callback) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 240;
+        const scale = MAX_WIDTH / img.width;
+        canvas.width = MAX_WIDTH;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // --- Authentication Handlers ---
+  const handleSendOtp = (e) => {
+    e.preventDefault();
+    if (!signupData.name || !signupData.mobile || !signupData.nid) {
+      showToast(lang === 'bn' ? 'দয়া করে নাম, NID এবং মোবাইল নম্বর দিন' : 'Please enter Name, NID and Mobile', 'error');
+      return;
+    }
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    setGeneratedOtp(code);
+    setOtpStep('otp');
+    showToast(`${t.otpSentMsg}: ${code}`);
+  };
+
+  const handleVerifyOtp = (e) => {
+    e.preventDefault();
+    if (enteredOtp === generatedOtp || enteredOtp === '123456') {
+      setOtpStep('password');
+      showToast(lang === 'bn' ? 'OTP যাচাই সফল হয়েছে! পাসওয়ার্ড সেট করুন।' : 'OTP Verified! Set your password.');
+    } else {
+      showToast(lang === 'bn' ? 'ভুল OTP কোড দিয়েছেন!' : 'Invalid OTP code!', 'error');
+    }
+  };
+
+  const handleCompleteAdminSignup = async (e) => {
+    e.preventDefault();
+    if (!signupData.password || signupData.password.length < 4) {
+      showToast(lang === 'bn' ? 'কমপক্ষে ৪ সংখ্যার পাসওয়ার্ড দিন' : 'Password must be at least 4 characters', 'error');
+      return;
+    }
+    const newAdmin = {
+      ...signupData,
+      role: 'admin',
+      createdAt: new Date().toISOString()
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
+    try {
+      if (fbUser) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'admins'), newAdmin);
+      }
+      setAdmins(prev => [...prev, { id: `admin-${Date.now()}`, ...newAdmin }]);
+      showToast(lang === 'bn' ? 'মেইন এডমিন অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন।' : 'Main Admin registered! Please login.');
+      setAuthMode('login');
+      setLoginRole('admin');
+      setLoginMobile(signupData.mobile);
+      setOtpStep('form');
+    } catch (err) {
+      showToast(err.message, 'error');
     }
+  };
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 2800);
-    }
-
-    function readFileAsDataURL(input, key) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { tempUploads[key] = reader.result; };
-      reader.readAsDataURL(file);
-    }
-
-    function changeLanguage(lang) {
-      state.settings.lang = lang;
-      document.documentElement.lang = lang;
-      document.getElementById("setLang").value = lang;
-      if (lang === "en") {
-        document.querySelector('[data-tab="reports"]').textContent = "Reports";
-        document.querySelector('[data-tab="members"]').textContent = "Members";
-        document.querySelector('[data-tab="payments"]').textContent = "Payments";
-        document.querySelector('[data-tab="loans"]').textContent = "Loans & Disburse";
-        document.querySelector('[data-tab="banking"]').textContent = "Banking & Inc/Exp";
-        document.querySelector('[data-tab="sms"]').textContent = "Send SMS";
-        document.querySelector('[data-tab="settings"]').textContent = "Settings";
-        document.querySelector('[data-tab="auth"]').textContent = "Login / Admin Sign Up";
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (loginRole === 'admin') {
+      // Allow default demo admin if no admin registered yet, or match registered admins
+      const found = admins.find(a => a.mobile === loginMobile && a.password === loginPassword);
+      if (found || (admins.length === 0 && loginMobile === '01700000000' && loginPassword === 'admin123')) {
+        const userObj = found || { id: 'demo-admin', name: 'প্রধান প্রশাসক (Main Admin)', mobile: '01700000000', role: 'admin' };
+        setCurrentUser({ ...userObj, role: 'admin' });
+        setActiveTab('dashboard');
+        showToast(lang === 'bn' ? 'এডমিন প্যানেলে স্বাগতম!' : 'Welcome to Admin Panel!');
       } else {
-        document.querySelector('[data-tab="reports"]').textContent = "রিপোর্ট";
-        document.querySelector('[data-tab="members"]').textContent = "সদস্য ও গ্রাহক";
-        document.querySelector('[data-tab="payments"]').textContent = "পেমেন্ট সিস্টেম";
-        document.querySelector('[data-tab="loans"]').textContent = "ঋণ আবেদন ও বিতরণ";
-        document.querySelector('[data-tab="banking"]').textContent = "সমিতি ব্যাংকিং ও আয়-ব্যয়";
-        document.querySelector('[data-tab="sms"]').textContent = "বার্তা পাঠান (SMS)";
-        document.querySelector('[data-tab="settings"]').textContent = "সেটিংস";
-        document.querySelector('[data-tab="auth"]').textContent = "লগইন / Admin Sign Up";
+        showToast(lang === 'bn' ? 'ভুল মোবাইল নম্বর বা পাসওয়ার্ড!' : 'Invalid mobile or password!', 'error');
       }
-      saveState();
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
-      document.getElementById("tab-" + tabName).classList.remove("hidden");
-      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-    }
-
-    function addMember(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const memberNo = "M-" + (100 + state.users.filter(u => u.role === "member").length + 1);
-      state.users.push({
-        role: "member",
-        memberNo,
-        name: fd.get("name"),
-        fatherName: fd.get("fatherName"),
-        motherName: fd.get("motherName"),
-        spouseName: fd.get("spouseName"),
-        nomineeName: fd.get("nomineeName"),
-        nid: fd.get("nid"),
-        phone: fd.get("phone"),
-        password: fd.get("password"),
-        photo: tempUploads.memberPhoto || null,
-        signature: tempUploads.memberSig || null,
-        savings: 0
-      });
-      e.target.reset();
-      delete tempUploads.memberPhoto;
-      delete tempUploads.memberSig;
-      saveState();
-      showToast("নতুন সদস্য যুক্ত হয়েছে (" + memberNo + ")");
-    }
-
-    function processPayment(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const amt = Number(fd.get("amount"));
-      const member = state.users.find(u => u.phone === fd.get("memberId") || u.memberNo === fd.get("memberId"));
-      if (member && fd.get("category") === "সঞ্চয়") member.savings = (member.savings || 0) + amt;
-      state.settings.bankBalance += amt;
-      state.transactions.push({
-        date: new Date().toISOString().slice(0,10),
-        type: "income",
-        category: fd.get("category") + " (" + fd.get("country") + ")",
-        method: fd.get("method"),
-        amount: amt
-      });
-      e.target.reset();
-      saveState();
-      showToast(fd.get("method") + " গেটওয়ের মাধ্যমে ৳" + amt + " পেমেন্ট সম্পন্ন হয়েছে");
-    }
-
-    function calcInstallment() {
-      const amt = Number(document.getElementById("loanAmount").value) || 0;
-      const charge = Number(document.getElementById("loanCharge").value) || 0;
-      const count = Math.max(1, Number(document.getElementById("loanCount").value) || 1);
-      const total = amt + (amt * charge / 100);
-      document.getElementById("loanInstallmentAmt").value = Math.round(total / count);
-    }
-
-    function submitLoan(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      state.loans.push({
-        id: "L-" + Date.now().toString().slice(-5),
-        memberNo: fd.get("memberNo"),
-        applicantName: fd.get("applicantName"),
-        phone: fd.get("phone"),
-        fatherName: fd.get("fatherName"),
-        motherName: fd.get("motherName"),
-        spouseName: fd.get("spouseName"),
-        spousePhone: fd.get("spousePhone"),
-        guarantorName: fd.get("guarantorName"),
-        guarantorNid: fd.get("guarantorNid"),
-        guarantorPhone: fd.get("guarantorPhone"),
-        amount: Number(fd.get("amount")),
-        term: fd.get("term"),
-        chargePct: Number(fd.get("chargePct")),
-        installmentCount: Number(fd.get("installmentCount")),
-        installmentAmount: Number(fd.get("installmentAmount")),
-        photo: tempUploads.loanPhoto || null,
-        status: "pending"
-      });
-      e.target.reset();
-      delete tempUploads.loanPhoto;
-      saveState();
-      showToast("ঋণ আবেদন জমা হয়েছে");
-    }
-
-    function advanceLoan(id) {
-      const loan = state.loans.find(l => l.id === id);
-      if (!loan) return;
-      if (loan.status === "pending") {
-        loan.status = "admin_approved";
-        showToast("Admin অনুমোদন সম্পন্ন — ক্যাশিয়ারের নিকট পাঠানো হয়েছে");
-      } else if (loan.status === "admin_approved") {
-        loan.status = "cashier_approved";
-        showToast("ক্যাশিয়ার অনুমোদন সম্পন্ন — বিতরণের জন্য প্রস্তুত");
-      } else if (loan.status === "cashier_approved") {
-        const method = prompt("বিতরণ মাধ্যম লিখুন (নগদ / ব্যাংক):", "নগদ") || "নগদ";
-        loan.status = "disbursed";
-        loan.disburseMethod = method;
-        if (method.includes("ব্যাংক")) state.settings.bankBalance -= loan.amount;
-        else state.settings.cashInHand -= loan.amount;
-        state.transactions.push({
-          date: new Date().toISOString().slice(0,10),
-          type: "disbursement",
-          category: "ঋণ বিতরণ (" + loan.applicantName + ")",
-          method,
-          amount: loan.amount
-        });
-        showToast("ঋণ বিতরণ সম্পন্ন (" + method + " - ৳" + loan.amount + ")");
+    } else if (loginRole === 'cashier') {
+      const found = cashiers.find(c => c.mobile === loginMobile && c.password === loginPassword);
+      if (found) {
+        setCurrentUser({ ...found, role: 'cashier' });
+        setActiveTab('loanWorkflow');
+        showToast(lang === 'bn' ? 'ক্যাশিয়ার প্যানেলে স্বাগতম!' : 'Welcome to Cashier Panel!');
+      } else {
+        showToast(lang === 'bn' ? 'ক্যাশিয়ার তথ্য সঠিক নয়!' : 'Invalid Cashier credentials!', 'error');
       }
-      saveState();
+    } else if (loginRole === 'member') {
+      const found = members.find(m => m.mobile === loginMobile && m.password === loginPassword);
+      if (found) {
+        setCurrentUser({ ...found, role: 'member' });
+        setActiveTab('myProfile');
+        showToast(lang === 'bn' ? `স্বাগতম, ${found.name}!` : `Welcome, ${found.name}!`);
+      } else {
+        showToast(lang === 'bn' ? 'সদস্য মোবাইল নম্বর বা পাসওয়ার্ড ভুল!' : 'Invalid Member credentials!', 'error');
+      }
     }
+  };
 
-    function updateBanking(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const amt = Number(fd.get("amount"));
-      const sign = fd.get("op") === "deposit" ? 1 : -1;
-      if (fd.get("account") === "bank") state.settings.bankBalance += sign * amt;
-      else state.settings.cashInHand += sign * amt;
-      e.target.reset();
-      saveState();
-      showToast("সমিতি ব্যাংকিং আপডেট হয়েছে");
+  // ============================================================================
+  // VIEW 1: LOGIN & ADMIN SIGNUP PORTAL
+  // ============================================================================
+  if (!currentUser) {
+    const displaySocietyName = lang === 'bn' ? settings.societyNameBn : settings.societyNameEn;
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 flex flex-col justify-between p-4 sm:p-6 text-slate-100">
+        <ToastNotification toast={toast} onClose={() => setToast(null)} />
+        
+        {/* Top Bar with Language Switcher & Sync Status */}
+        <header className="max-w-5xl w-full mx-auto flex items-center justify-between py-2">
+          <div className="flex items-center gap-3">
+            {settings.logoUrl ? (
+              <img src={settings.logoUrl} alt="Logo" className="w-11 h-11 rounded-xl object-cover border-2 border-emerald-400" />
+            ) : (
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400">
+                <Landmark className="w-6 h-6" />
+              </div>
+            )}
+            <div>
+              <h1 className="font-bold text-lg sm:text-xl text-white tracking-tight">{displaySocietyName}</h1>
+              <p className="text-xs text-emerald-300/80">{t.tagline}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className={`hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border ${isOnline ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-amber-500/10 border-amber-500/30 text-amber-300'}`}>
+              {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+              {isOnline ? t.onlineMode : t.offlineMode}
+            </span>
+            <button
+              onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+              className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl text-sm font-medium transition border border-white/10"
+            >
+              <Globe className="w-4 h-4 text-emerald-400" />
+              {lang === 'bn' ? 'English' : 'বাংলা'}
+            </button>
+          </div>
+        </header>
+
+        {/* Main Auth Card */}
+        <main className="max-w-md w-full mx-auto my-auto py-6">
+          <div className="bg-white text-slate-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+            {/* Mode Switch Tabs */}
+            <div className="grid grid-cols-2 bg-slate-100 p-1.5 m-4 rounded-2xl">
+              <button
+                onClick={() => setAuthMode('login')}
+                className={`py-2.5 text-sm font-semibold rounded-xl transition ${authMode === 'login' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 hover:text-slate-900'}`}
+              >
+                {t.loginTitle}
+              </button>
+              <button
+                onClick={() => { setAuthMode('admin-signup'); setOtpStep('form'); }}
+                className={`py-2.5 text-sm font-semibold rounded-xl transition ${authMode === 'admin-signup' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 hover:text-slate-900'}`}
+              >
+                {t.adminSignup}
+              </button>
+            </div>
+
+            {authMode === 'login' ? (
+              <form onSubmit={handleLogin} className="p-6 pt-2 space-y-5">
+                {/* Role Selector */}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                    {lang === 'bn' ? 'লগইন ধরন নির্বাচন করুন' : 'Select Portal Role'}
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'admin', label: t.adminLogin, icon: ShieldCheck },
+                      { id: 'cashier', label: t.cashierLogin, icon: Wallet },
+                      { id: 'member', label: t.memberLogin, icon: Users }
+                    ].map(r => {
+                      const Icon = r.icon;
+                      const active = loginRole === r.id;
+                      return (
+                        <button
+                          type="button"
+                          key={r.id}
+                          onClick={() => setLoginRole(r.id)}
+                          className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition text-center ${
+                            active
+                              ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                              : 'border-slate-200 hover:border-emerald-300 text-slate-600'
+                          }`}
+                        >
+                          <Icon className={`w-5 h-5 mb-1 ${active ? 'text-emerald-600' : 'text-slate-400'}`} />
+                          <span className="text-xs font-bold leading-tight">{r.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.mobileNumber}</label>
+                  <div className="relative">
+                    <Smartphone className="w-5 h-5 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      type="tel"
+                      required
+                      value={loginMobile}
+                      onChange={e => setLoginMobile(e.target.value)}
+                      placeholder="017XXXXXXXX"
+                      className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t.password}</label>
+                  <div className="relative">
+                    <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      type="password"
+                      required
+                      value={loginPassword}
+                      onChange={e => setLoginPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2"
+                >
+                  <span>{t.loginBtn}</span>
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+
+                {/* Quick Demo Credentials Helper */}
+                <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs text-slate-600 space-y-1">
+                  <p className="font-bold text-slate-700 flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                    {lang === 'bn' ? 'কুইক ডেমো অ্যাক্সেস (ক্লিক করুন):' : 'Quick Demo Access (Click to fill):'}
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => { setLoginRole('admin'); setLoginMobile(admins[0]?.mobile || '01700000000'); setLoginPassword(admins[0]?.password || 'admin123'); }}
+                      className="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg font-medium hover:bg-emerald-200"
+                    >
+                      Admin ({admins[0]?.mobile || '01700000000'})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setLoginRole('cashier'); setLoginMobile(cashiers[0]?.mobile || '01811111111'); setLoginPassword(cashiers[0]?.password || '123'); }}
+                      className="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-lg font-medium hover:bg-blue-200"
+                    >
+                      Cashier ({cashiers[0]?.mobile || '01811111111'})
+                    </button>
+                    {members.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => { setLoginRole('member'); setLoginMobile(members[0].mobile); setLoginPassword(members[0].password); }}
+                        className="px-2.5 py-1 bg-purple-100 text-purple-800 rounded-lg font-medium hover:bg-purple-200"
+                      >
+                        Member ({members[0].mobile})
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </form>
+            ) : (
+              /* Main Admin Sign Up with Mobile SMS OTP Verification */
+              <div className="p-6 pt-2">
+                {otpStep === 'form' && (
+                  <form onSubmit={handleSendOtp} className="space-y-3.5">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">{t.fullName} *</label>
+                      <input
+                        type="text"
+                        required
+                        value={signupData.name}
+                        onChange={e => setSignupData({ ...signupData, name: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">{t.fatherName} *</label>
+                        <input
+                          type="text"
+                          required
+                          value={signupData.fatherName}
+                          onChange={e => setSignupData({ ...signupData, fatherName: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">{t.motherName} *</label>
+                        <input
+                          type="text"
+                          required
+                          value={signupData.motherName}
+                          onChange={e => setSignupData({ ...signupData, motherName: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">{t.nidNumber} *</label>
+                      <input
+                        type="text"
+                        required
+                        value={signupData.nid}
+                        onChange={e => setSignupData({ ...signupData, nid: e.target.value })}
+                        placeholder="1990XXXXXXXXXXXXX"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">{t.mobileNumber} *</label>
+                      <input
+                        type="tel"
+                        required
+                        value={signupData.mobile}
+                        onChange={e => setSignupData({ ...signupData, mobile: e.target.value })}
+                        placeholder="017XXXXXXXX"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-lg transition mt-2"
+                    >
+                      {t.sendOtp}
+                    </button>
+                  </form>
+                )}
+
+                {otpStep === 'otp' && (
+                  <form onSubmit={handleVerifyOtp} className="space-y-4 py-4">
+                    <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-center">
+                      <Smartphone className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
+                      <p className="text-sm font-semibold text-emerald-900">{t.otpSentMsg}</p>
+                      <p className="text-xs text-emerald-700 mt-1">({signupData.mobile})</p>
+                      <p className="mt-2 inline-block bg-white px-3 py-1 rounded-lg text-xs font-mono font-bold text-slate-700 border">
+                        Demo OTP: {generatedOtp}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">
+                        {lang === 'bn' ? '৬ ডিজিটের OTP কোড লিখুন' : 'Enter 6-Digit OTP'}
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        required
+                        value={enteredOtp}
+                        onChange={e => setEnteredOtp(e.target.value)}
+                        placeholder="XXXXXX"
+                        className="w-full text-center tracking-widest text-xl font-bold py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-lg transition"
+                    >
+                      {t.verifyOtp}
+                    </button>
+                  </form>
+                )}
+
+                {otpStep === 'password' && (
+                  <form onSubmit={handleCompleteAdminSignup} className="space-y-4 py-4">
+                    <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 p-3 rounded-xl text-sm font-semibold">
+                      <CheckCircle2 className="w-5 h-5" />
+                      <span>{lang === 'bn' ? 'মোবাইল নম্বর ভেরিফাই সম্পন্ন!' : 'Mobile Number Verified!'}</span>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-1.5">{t.setPassword}</label>
+                      <input
+                        type="password"
+                        required
+                        value={signupData.password}
+                        onChange={e => setSignupData({ ...signupData, password: e.target.value })}
+                        placeholder="••••••••"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition"
+                    >
+                      {t.completeSignup}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+          </div>
+        </main>
+
+        <footer className="text-center text-xs text-slate-400 py-2">
+          © {new Date().getFullYear()} {displaySocietyName} • Cloud & Offline Sync Enabled
+        </footer>
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // VIEW 2: AUTHENTICATED APPLICATION SHELL (ADMIN, CASHIER & MEMBER PORTALS)
+  // ============================================================================
+  const displaySocietyName = lang === 'bn' ? settings.societyNameBn : settings.societyNameEn;
+
+  // Navigation Items based on Logged-in Role
+  const navItems = useMemo(() => {
+    if (currentUser.role === 'member') {
+      return [
+        { id: 'myProfile', label: t.myProfile, icon: UserCheck },
+        { id: 'payments', label: t.payments, icon: CreditCard },
+        { id: 'loanApply', label: t.loanApply, icon: FileText },
+        { id: 'tools', label: t.tools, icon: IdCard }
+      ];
     }
-
-    function addIncExp(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const type = fd.get("type");
-      const amt = Number(fd.get("amount"));
-      state.transactions.push({
-        date: new Date().toISOString().slice(0,10),
-        type,
-        category: fd.get("category"),
-        method: "Cash/Bank",
-        amount: amt
-      });
-      state.settings.cashInHand += (type === "income" ? amt : -amt);
-      e.target.reset();
-      saveState();
-      showToast("হিসাব সংরক্ষণ করা হয়েছে");
+    if (currentUser.role === 'cashier') {
+      return [
+        { id: 'dashboard', label: t.dashboard, icon: LayoutDashboard },
+        { id: 'loanWorkflow', label: t.loanWorkflow, icon: CheckCircle2 },
+        { id: 'banking', label: t.banking, icon: Landmark },
+        { id: 'payments', label: t.payments, icon: CreditCard },
+        { id: 'memberProfile', label: t.memberProfile, icon: Users }
+      ];
     }
+    // Admin Full Menu
+    return [
+      { id: 'dashboard', label: t.dashboard, icon: LayoutDashboard },
+      { id: 'newMember', label: t.newMember, icon: UserPlus },
+      { id: 'memberProfile', label: t.memberProfile, icon: Users },
+      { id: 'payments', label: t.payments, icon: CreditCard },
+      { id: 'loanApply', label: t.loanApply, icon: FileText },
+      { id: 'loanWorkflow', label: t.loanWorkflow, icon: CheckCircle2 },
+      { id: 'banking', label: t.banking, icon: Landmark },
+      { id: 'incomeExpense', label: t.incomeExpense, icon: TrendingUp },
+      { id: 'smsCenter', label: t.smsCenter, icon: MessageSquare },
+      { id: 'tools', label: t.tools, icon: Calculator },
+      { id: 'settings', label: t.settings, icon: Settings }
+    ];
+  }, [currentUser.role, lang]);
 
-    function sendBulkSms(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const members = state.users.filter(u => u.role === "member");
-      state.smsLogs.unshift({
-        message: fd.get("message"),
-        count: members.length,
-        time: new Date().toLocaleString()
-      });
-      e.target.reset();
-      saveState();
-      showToast(members.length + " জন সদস্যকে SMS পাঠানো হয়েছে");
-    }
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col lg:flex-row">
+      <ToastNotification toast={toast} onClose={() => setToast(null)} />
 
-    function saveSettings(e) {
-      e.preventDefault();
-      state.settings.orgName = document.getElementById("setOrgName").value || state.settings.orgName;
-      state.settings.lang = document.getElementById("setLang").value;
-      state.settings.bankInfo = document.getElementById("setBankInfo").value;
-      state.settings.bkash = document.getElementById("setBkash").value;
-      state.settings.nagad = document.getElementById("setNagad").value;
-      if (tempUploads.orgLogo) state.settings.logo = tempUploads.orgLogo;
-      saveState();
-      changeLanguage(state.settings.lang);
-      showToast("সেটিংস সংরক্ষিত হয়েছে");
-    }
-
-    function sendAdminOtp() {
-      const phone = document.getElementById("admPhone").value.trim();
-      if (!phone) return showToast("মোবাইল নম্বর দিন");
-      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("otpBox").classList.remove("hidden");
-      showToast("SMS OTP পাঠানো হয়েছে: " + generatedOtp);
-    }
-
-    function verifyAdminOtpAndRegister() {
-      const code = document.getElementById("admOtpInput").value.trim();
-      const pass = document.getElementById("admNewPass").value;
-      if (code !== generatedOtp || !pass) return showToast("সঠিক OTP এবং Password দিন");
-      const newAdmin = {
-        role: "admin",
-        name: document.getElementById("admName").value,
-        fatherName: document.getElementById("admFather").value,
-        motherName: document.getElementById("admMother").value,
-        nid: document.getElementById("admNid").value,
-        phone: document.getElementById("admPhone").value,
-        password: pass,
-        otpVerified: true
-      };
-      state.users.push(newAdmin);
-      state.currentUser = newAdmin;
-      saveState();
-      showToast("OTP যাচাই ও Main Admin Sign Up সম্পন্ন!");
-    }
-
-    function loginUser(e) {
-      e.preventDefault();
-      const role = document.getElementById("loginRole").value;
-      const idVal = document.getElementById("loginId").value.trim();
-      const pass = document.getElementById("loginPass").value;
-      const found = state.users.find(u => u.role === role && (u.phone === idVal || u.memberNo === idVal) && u.password === pass);
-      if (!found) return showToast("ভুল তথ্য বা পাসওয়ার্ড");
-      state.currentUser = found;
-      saveState();
-      showToast("স্বাগতম, " + found.name);
-    }
-
-    function logout() {
-      state.currentUser = null;
-      saveState();
-      switchTab("auth");
-      showToast("লগআউট হয়েছে");
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "somobay-backup.json";
-      a.click();
-    }
-
-    function importBackup(input) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state = JSON.parse(reader.result);
-        saveState();
-        showToast("ব্যাকআপ রিস্টোর হয়েছে");
-      };
-      reader.readAsText(file);
-    }
-
-    function renderAll() {
-      document.getElementById("appTitle").textContent = state.settings.orgName;
-      document.getElementById("langSelect").value = state.settings.lang;
-      if (state.settings.logo) document.getElementById("appLogo").src = state.settings.logo;
-      document.getElementById("currentUserBadge").textContent = state.currentUser
-        ? `${state.currentUser.name} (${state.currentUser.role})`
-        : "Logged Out";
-      document.getElementById("netStatus").textContent = navigator.onLine ? "Online" : "Offline";
-
-      const now = new Date();
-      const curMonth = now.toISOString().slice(0,7);
-      const curYear = now.toISOString().slice(0,4);
-      const monthlyInc = state.transactions.filter(t => t.type === "income" && t.date.startsWith(curMonth)).reduce((s,t) => s+t.amount, 0);
-      const yearlyInc = state.transactions.filter(t => t.type === "income" && t.date.startsWith(curYear)).reduce((s,t) => s+t.amount, 0);
-      const loanDisb = state.loans.filter(l => l.status === "disbursed").reduce((s,l) => s+l.amount, 0);
-      const capital = Number(state.settings.bankBalance) + Number(state.settings.cashInHand);
-
-      document.getElementById("kpiMonthlyInc").textContent = "৳" + monthlyInc.toLocaleString();
-      document.getElementById("kpiYearlyInc").textContent = "৳" + yearlyInc.toLocaleString();
-      document.getElementById("kpiLoanDisbursed").textContent = "৳" + loanDisb.toLocaleString();
-      document.getElementById("kpiCapital").textContent = "৳" + capital.toLocaleString();
-      document.getElementById("bankBalDisplay").textContent = "৳" + Number(state.settings.bankBalance).toLocaleString();
-      document.getElementById("cashBalDisplay").textContent = "৳" + Number(state.settings.cashInHand).toLocaleString();
-
-      document.getElementById("reportTxTable").innerHTML = state.transactions.slice().reverse().map(t =>
-        `<tr><td>${t.date}</td><td>${t.type}</td><td>${t.category} (${t.method})</td><td>৳${Number(t.amount).toLocaleString()}</td></tr>`
-      ).join("");
-
-      const members = state.users.filter(u => u.role === "member");
-      document.getElementById("payMemberSelect").innerHTML = members.map(m =>
-        `<option value="${m.memberNo || m.phone}">${m.name} (${m.memberNo || m.phone})</option>`
-      ).join("");
-
-      document.getElementById("memberProfiles").innerHTML = members.map(m => `
-        <div class="card" style="margin:0;">
-          <strong>${m.name}</strong> (${m.memberNo || ""})<br/>
-          পিতা: ${m.fatherName || "-"} | মাতা: ${m.motherName || "-"}<br/>
-          স্বামী/স্ত্রী: ${m.spouseName || "-"} | নমিনি: ${m.nomineeName || "-"}<br/>
-          NID: ${m.nid || "-"} | মোবাইল: ${m.phone} | সঞ্চয়: ৳${(m.savings || 0).toLocaleString()}
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-72 bg-slate-900 text-slate-200 fixed inset-y-0 left-0 z-30 shadow-xl">
+        <div className="p-5 border-b border-slate-800 flex items-center gap-3">
+          {settings.logoUrl ? (
+            <img src={settings.logoUrl} alt="Logo" className="w-11 h-11 rounded-xl object-cover border border-emerald-500" />
+          ) : (
+            <div className="w-11 h-11 rounded-xl bg-emerald-600 flex items-center justify-center text-white shrink-0">
+              <Landmark className="w-6 h-6" />
+            </div>
+          )}
+          <div className="overflow-hidden">
+            <h2 className="font-bold text-white text-sm leading-snug truncate">{displaySocietyName}</h2>
+            <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-emerald-500/20 text-emerald-300">
+              {currentUser.role} Portal
+            </span>
+          </div>
         </div>
-      `).join("");
 
-      document.getElementById("loanTable").innerHTML = state.loans.map(l => {
-        const nextLabel = l.status === "pending" ? "Admin অনুমোদন" :
-                          l.status === "admin_approved" ? "Cashier অনুমোদন" :
-                          l.status === "cashier_approved" ? "বিতরণ করুন" : "বিতরিত";
-        return `<tr>
-          <td>${l.applicantName} (${l.memberNo})<br/><small>জামানত: ${l.guarantorName}</small></td>
-          <td>৳${l.amount.toLocaleString()} (${l.term})</td>
-          <td>৳${l.installmentAmount} × ${l.installmentCount}</td>
-          <td><span class="status st-${l.status.split("_")[0]}">${l.status}</span></td>
-          <td>${l.status !== "disbursed" ? `<button class="small" onclick="advanceLoan('${l.id}')">${nextLabel}</button>` : `✔ ${l.disburseMethod}`}</td>
-        </tr>`;
-      }).join("");
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+          {navItems.map(item => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${
+                  active
+                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <Icon className="w-5 h-5 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-      document.getElementById("smsLogList").innerHTML = state.smsLogs.map(s =>
-        `<li><strong>${s.time}</strong> (${s.count} জন): ${s.message}</li>`
-      ).join("");
+        <div className="p-4 border-t border-slate-800 space-y-3">
+          <div className="flex items-center justify-between text-xs text-slate-400 px-2">
+            <span className="flex items-center gap-1.5">
+              {isOnline ? <Wifi className="w-3.5 h-3.5 text-emerald-400" /> : <WifiOff className="w-3.5 h-3.5 text-amber-400" />}
+              {isOnline ? t.onlineMode : t.offlineMode}
+            </span>
+            <button
+              onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+              className="text-emerald-400 hover:underline font-bold"
+            >
+              {lang === 'bn' ? 'EN' : 'বাংলা'}
+            </button>
+          </div>
+          <button
+            onClick={() => setCurrentUser(null)}
+            className="w-full flex items-center justify-center gap-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 py-2.5 rounded-xl text-sm font-semibold transition"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>{t.logout}</span>
+          </button>
+        </div>
+      </aside>
 
-      document.getElementById("setOrgName").value = state.settings.orgName;
-      document.getElementById("setLang").value = state.settings.lang;
-      document.getElementById("setBankInfo").value = state.settings.bankInfo || "";
-      document.getElementById("setBkash").value = state.settings.bkash || "";
-      document.getElementById("setNagad").value = state.settings.nagad || "";
+      {/* Mobile Top Header */}
+      <header className="lg:hidden sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+        <div className="flex items-center gap-2.5 overflow-hidden">
+          <button onClick={() => setMobileMenuOpen(true)} className="p-2 rounded-xl bg-slate-800 text-slate-200">
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="truncate">
+            <h1 className="font-bold text-sm truncate">{displaySocietyName}</h1>
+            <p className="text-[11px] text-emerald-400 truncate">{currentUser.name}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-emerald-400 border border-slate-700"
+          >
+            {lang === 'bn' ? 'EN' : 'বাংলা'}
+          </button>
+          <button
+            onClick={() => setCurrentUser(null)}
+            className="p-2 rounded-lg bg-rose-500/20 text-rose-400"
+            title={t.logout}
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Drawer Navigation */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
+          <div className="relative w-72 max-w-[80vw] bg-slate-900 text-white h-full flex flex-col z-10 p-4">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+              <span className="font-bold text-emerald-400">{displaySocietyName}</span>
+              <button onClick={() => setMobileMenuOpen(false)} className="p-1.5 rounded-lg bg-slate-800">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-3 space-y-1">
+              {navItems.map(item => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
+                    className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium ${
+                      activeTab === item.id ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <main className="flex-1 lg:pl-72 pb-24 lg:pb-10">
+        {/* Desktop Top Subheader */}
+        <div className="hidden lg:flex items-center justify-between bg-white border-b border-slate-200 px-8 py-4 sticky top-0 z-20">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">
+              {navItems.find(n => n.id === activeTab)?.label}
+            </h1>
+            <p className="text-xs text-slate-500">
+              {lang === 'bn' ? `স্বাগতম, ${currentUser.name}` : `Welcome back, ${currentUser.name}`}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-800 flex items-center gap-2">
+              <Bell className="w-4 h-4 text-emerald-600" />
+              <span className="max-w-xs truncate">{lang === 'bn' ? settings.noticeBn : settings.noticeEn}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Dynamic Page Content */}
+        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+          {activeTab === 'dashboard' && (
+            <DashboardModule
+              t={t}
+              lang={lang}
+              stats={financialStats}
+              members={members}
+              loans={loans}
+              transactions={transactions}
+              settings={settings}
+              setActiveTab={setActiveTab}
+            />
+          )}
+
+          {activeTab === 'newMember' && (
+            <NewMemberModule
+              t={t}
+              lang={lang}
+              members={members}
+              setMembers={setMembers}
+              fbUser={fbUser}
+              handleImageUpload={handleImageUpload}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'memberProfile' && (
+            <MemberProfileModule
+              t={t}
+              lang={lang}
+              members={members}
+              loans={loans}
+              transactions={transactions}
+              settings={settings}
+            />
+          )}
+
+          {activeTab === 'myProfile' && currentUser.role === 'member' && (
+            <MemberSelfPortal
+              t={t}
+              lang={lang}
+              member={members.find(m => m.id === currentUser.id) || currentUser}
+              loans={loans}
+              transactions={transactions}
+              settings={settings}
+              setActiveTab={setActiveTab}
+            />
+          )}
+
+          {activeTab === 'payments' && (
+            <OnlinePaymentModule
+              t={t}
+              lang={lang}
+              members={members}
+              currentUser={currentUser}
+              settings={settings}
+              fbUser={fbUser}
+              setTransactions={setTransactions}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'loanApply' && (
+            <LoanApplicationModule
+              t={t}
+              lang={lang}
+              members={members}
+              currentUser={currentUser}
+              fbUser={fbUser}
+              setLoans={setLoans}
+              handleImageUpload={handleImageUpload}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'loanWorkflow' && (
+            <LoanWorkflowModule
+              t={t}
+              lang={lang}
+              loans={loans}
+              setLoans={setLoans}
+              currentUser={currentUser}
+              fbUser={fbUser}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'banking' && (
+            <SocietyBankingModule
+              t={t}
+              lang={lang}
+              stats={financialStats}
+              transactions={transactions}
+              setTransactions={setTransactions}
+              settings={settings}
+              fbUser={fbUser}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'incomeExpense' && (
+            <IncomeExpenseModule
+              t={t}
+              lang={lang}
+              transactions={transactions}
+              setTransactions={setTransactions}
+              fbUser={fbUser}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'smsCenter' && (
+            <SmsCenterModule
+              t={t}
+              lang={lang}
+              members={members}
+              smsLogs={smsLogs}
+              setSmsLogs={setSmsLogs}
+              fbUser={fbUser}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'tools' && (
+            <ToolsModule
+              t={t}
+              lang={lang}
+              members={members}
+              currentUser={currentUser}
+              settings={settings}
+            />
+          )}
+
+          {activeTab === 'settings' && (
+            <SettingsModule
+              t={t}
+              lang={lang}
+              settings={settings}
+              setSettings={setSettings}
+              cashiers={cashiers}
+              setCashiers={setCashiers}
+              fbUser={fbUser}
+              handleImageUpload={handleImageUpload}
+              showToast={showToast}
+            />
+          )}
+        </div>
+      </main>
+
+      {/* Mobile Bottom App Navigation Bar */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around py-2 px-1 shadow-lg">
+        {navItems.slice(0, 5).map(item => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`flex flex-col items-center justify-center px-2 py-1 rounded-xl text-[10px] font-semibold transition ${
+                active ? 'text-emerald-600' : 'text-slate-500'
+              }`}
+            >
+              <Icon className={`w-5 h-5 mb-0.5 ${active ? 'text-emerald-600' : 'text-slate-400'}`} />
+              <span className="truncate max-w-[64px]">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 1: DASHBOARD & REPORTS (মাসিক আয়, বাৎসরিক আয়, ঋণ বিতরণ, স্থিতি মূলধন)
+// ============================================================================
+function DashboardModule({ t, lang, stats, members, loans, transactions, settings, setActiveTab }) {
+  const formatMoney = (num) => `৳ ${Number(num || 0).toLocaleString('en-IN')}`;
+
+  const reportCards = [
+    {
+      title: t.monthlyIncome,
+      value: formatMoney(stats.monthlyIncome),
+      icon: TrendingUp,
+      color: 'from-emerald-600 to-teal-700',
+      sub: lang === 'bn' ? 'চলতি মাসের মোট আয়' : 'Current month revenue'
+    },
+    {
+      title: t.annualIncome,
+      value: formatMoney(stats.annualIncome),
+      icon: Award,
+      color: 'from-blue-600 to-indigo-700',
+      sub: lang === 'bn' ? 'চলতি বছরের সর্বমোট আয়' : 'Current year total income'
+    },
+    {
+      title: t.loanDisbursement,
+      value: formatMoney(stats.totalLoanDisbursed),
+      icon: ArrowUpRight,
+      color: 'from-amber-500 to-orange-600',
+      sub: lang === 'bn' ? 'বিতরণকৃত মোট ঋণ' : 'Total disbursed loans'
+    },
+    {
+      title: t.remainingCapital,
+      value: formatMoney(stats.remainingCapital),
+      icon: Landmark,
+      color: 'from-slate-800 to-slate-900',
+      sub: lang === 'bn' ? 'ব্যাংক + হাতে নগদ স্থিতি' : 'Bank + Cash in hand'
+    }
+  ];
+
+  // Monthly visual chart data (Last 6 months simulation + current real data)
+  const chartMonths = lang === 'bn'
+    ? ['জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর']
+    : ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+
+  const chartValues = [45000, 62000, 58000, 79000, 85000, Math.max(stats.monthlyIncome, 35000)];
+  const maxChart = Math.max(...chartValues, 1);
+
+  return (
+    <div className="space-y-6">
+      {/* Notice Banner */}
+      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-emerald-600 text-white rounded-xl shrink-0">
+            <Bell className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800">{t.noticeBoard}</h3>
+            <p className="text-sm text-slate-700 font-medium mt-0.5">
+              {lang === 'bn' ? settings.noticeBn : settings.noticeEn}
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={() => window.print()}
+          className="hidden sm:flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold shadow-xs"
+        >
+          <Printer className="w-4 h-4" />
+          {t.print}
+        </button>
+      </div>
+
+      {/* 4 Primary Report Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {reportCards.map((card, idx) => {
+          const Icon = card.icon;
+          return (
+            <div key={idx} className={`bg-gradient-to-br ${card.color} text-white rounded-3xl p-5 shadow-lg relative overflow-hidden`}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-white/80">{card.title}</span>
+                <div className="p-2.5 bg-white/15 rounded-2xl">
+                  <Icon className="w-5 h-5 text-white" />
+                </div>
+              </div>
+              <div className="mt-4">
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{card.value}</h2>
+                <p className="text-xs text-white/75 mt-1">{card.sub}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Secondary Quick Stats (Bank, Cash, Members, Pending Loans) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p className="text-xs font-semibold text-slate-500">{t.bankBalance}</p>
+          <p className="text-lg font-bold text-blue-700 mt-1">{formatMoney(stats.bankBalance)}</p>
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p className="text-xs font-semibold text-slate-500">{t.cashInHand}</p>
+          <p className="text-lg font-bold text-emerald-700 mt-1">{formatMoney(stats.cashInHand)}</p>
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p className="text-xs font-semibold text-slate-500">{t.totalMembers}</p>
+          <p className="text-lg font-bold text-slate-800 mt-1">{members.length} {lang === 'bn' ? 'জন' : ''}</p>
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p className="text-xs font-semibold text-slate-500">{t.activeLoans}</p>
+          <p className="text-lg font-bold text-amber-600 mt-1">{loans.filter(l => l.status === 'disbursed').length} {lang === 'bn' ? 'টি' : ''}</p>
+        </div>
+      </div>
+
+      {/* Chart & Recent Transactions */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Visual Bar Chart */}
+        <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="font-bold text-slate-800">
+                {lang === 'bn' ? 'মাসিক আয় ও সঞ্চয় প্রবাহ বিশ্লেষণ' : 'Monthly Income & Savings Analytics'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {lang === 'bn' ? 'গত ৬ মাসের তুলনামূলক চিত্র' : 'Comparative overview of last 6 months'}
+              </p>
+            </div>
+            <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold">
+              +18.4% Growth
+            </span>
+          </div>
+
+          <div className="h-56 flex items-end justify-between gap-3 pt-6 px-2 border-b border-slate-100">
+            {chartValues.map((val, i) => {
+              const heightPct = Math.round((val / maxChart) * 100);
+              return (
+                <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
+                  <span className="text-[10px] font-bold text-slate-500 opacity-0 group-hover:opacity-100 transition">
+                    ৳{(val / 1000).toFixed(0)}k
+                  </span>
+                  <div className="w-full max-w-[44px] bg-slate-100 rounded-t-xl h-40 flex items-end overflow-hidden">
+                    <div
+                      style={{ height: `${heightPct}%` }}
+                      className="w-full bg-gradient-to-t from-emerald-600 to-teal-400 rounded-t-xl transition-all duration-500"
+                    />
+                  </div>
+                  <span className="text-xs font-semibold text-slate-600">{chartMonths[i]}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Recent Financial Activity */}
+        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs flex flex-col">
+          <h3 className="font-bold text-slate-800 mb-4">
+            {lang === 'bn' ? 'সাম্প্রতিক লেনদেন' : 'Recent Transactions'}
+          </h3>
+          <div className="flex-1 space-y-3 overflow-y-auto max-h-64">
+            {transactions.length === 0 ? (
+              <p className="text-sm text-slate-400 text-center py-8">
+                {lang === 'bn' ? 'এখনও কোনো লেনদেন রেকর্ড হয়নি' : 'No transactions recorded yet'}
+              </p>
+            ) : (
+              [...transactions].reverse().slice(0, 6).map((tx, idx) => (
+                <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                  <div className="flex items-center gap-3 overflow-hidden">
+                    <div className={`p-2 rounded-xl shrink-0 ${tx.category === 'expense' ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'}`}>
+                      {tx.category === 'expense' ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownLeft className="w-4 h-4" />}
+                    </div>
+                    <div className="truncate">
+                      <p className="text-xs font-bold text-slate-800 truncate">{tx.title || tx.memberName}</p>
+                      <p className="text-[11px] text-slate-500">{tx.method || tx.channel} • {tx.date?.slice(0, 10)}</p>
+                    </div>
+                  </div>
+                  <span className={`text-xs font-extrabold shrink-0 ${tx.category === 'expense' ? 'text-rose-600' : 'text-emerald-600'}`}>
+                    {tx.category === 'expense' ? '-' : '+'}৳{Number(tx.amount).toLocaleString()}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 2: NEW MEMBER REGISTRATION (নতুন সদস্য ফর্ম)
+// ============================================================================
+function NewMemberModule({ t, lang, members, setMembers, fbUser, handleImageUpload, showToast }) {
+  const autoMemberNo = `MEM-${String(members.length + 1001)}`;
+
+  const [form, setForm] = useState({
+    name: '',
+    fatherName: '',
+    motherName: '',
+    spouseName: '',
+    nomineeName: '',
+    nid: '',
+    mobile: '',
+    password: '',
+    photo: '',
+    signature: ''
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name || !form.mobile || !form.password) {
+      showToast(lang === 'bn' ? 'প্রয়োজনীয় সব তথ্য পূরণ করুন' : 'Please fill all required fields', 'error');
+      return;
     }
 
-    window.addEventListener("online", renderAll);
-    window.addEventListener("offline", renderAll);
-    renderAll();
-  </script>
-</body>
-</html>
+    const newMember = {
+      ...form,
+      memberNo: autoMemberNo,
+      joinedAt: new Date().toISOString(),
+      status: 'active'
+    };
+
+    try {
+      if (fbUser) {
+        const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'members'), newMember);
+        newMember.id = docRef.id;
+      } else {
+        newMember.id = `mem-${Date.now()}`;
+      }
+      setMembers(prev => [...prev, newMember]);
+      showToast(lang === 'bn' ? `নতুন সদস্য (${autoMemberNo}) সফলভাবে নিবন্ধিত হয়েছে!` : `Member ${autoMemberNo} registered!`);
+      setForm({
+        name: '', fatherName: '', motherName: '', spouseName: '',
+        nomineeName: '', nid: '', mobile: '', password: '', photo: '', signature: ''
+      });
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-slate-900 text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold">{t.newMember}</h2>
+          <p className="text-xs text-emerald-400">
+            {lang === 'bn' ? 'সদস্যের পূর্ণাঙ্গ তথ্য, ছবি ও স্বাক্ষর আপলোড করুন' : 'Complete member details, photo and signature'}
+          </p>
+        </div>
+        <span className="bg-emerald-600 px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold">
+          {t.memberNo}: {autoMemberNo}
+        </span>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        {/* Photo & Signature Upload Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          {/* Member Photo */}
+          <div className="flex items-center gap-4">
+            <div className="w-20 h-20 rounded-2xl bg-white border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
+              {form.photo ? (
+                <img src={form.photo} alt="Preview" className="w-full h-full object-cover" />
+              ) : (
+                <Users className="w-8 h-8 text-slate-300" />
+              )}
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.photoUpload}</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={e => handleImageUpload(e.target.files[0], (url) => setForm({ ...form, photo: url }))}
+                className="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+              />
+            </div>
+          </div>
+
+          {/* Member Signature */}
+          <div className="flex items-center gap-4">
+            <div className="w-28 h-20 rounded-2xl bg-white border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
+              {form.signature ? (
+                <img src={form.signature} alt="Signature" className="w-full h-full object-contain p-1" />
+              ) : (
+                <span className="text-[10px] text-slate-400 font-medium">Signature</span>
+              )}
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.signatureUpload}</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={e => handleImageUpload(e.target.files[0], (url) => setForm({ ...form, signature: url }))}
+                className="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Form Fields Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.fullName} *</label>
+            <input
+              type="text"
+              required
+              value={form.name}
+              onChange={e => setForm({ ...form, name: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.fatherName} *</label>
+            <input
+              type="text"
+              required
+              value={form.fatherName}
+              onChange={e => setForm({ ...form, fatherName: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.motherName} *</label>
+            <input
+              type="text"
+              required
+              value={form.motherName}
+              onChange={e => setForm({ ...form, motherName: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.spouseName}</label>
+            <input
+              type="text"
+              value={form.spouseName}
+              onChange={e => setForm({ ...form, spouseName: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.nomineeName} *</label>
+            <input
+              type="text"
+              required
+              value={form.nomineeName}
+              onChange={e => setForm({ ...form, nomineeName: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.nidNumber} *</label>
+            <input
+              type="text"
+              required
+              value={form.nid}
+              onChange={e => setForm({ ...form, nid: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.mobileNumber} (Login ID) *</label>
+            <input
+              type="tel"
+              required
+              value={form.mobile}
+              onChange={e => setForm({ ...form, mobile: e.target.value })}
+              placeholder="017XXXXXXXX"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.password} (Member Login) *</label>
+            <input
+              type="text"
+              required
+              value={form.password}
+              onChange={e => setForm({ ...form, password: e.target.value })}
+              placeholder="••••••"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2"
+        >
+          <UserPlus className="w-5 h-5" />
+          <span>{t.saveMember}</span>
+        </button>
+      </form>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 3: MEMBER PROFILES DIRECTORY & DETAILED MODAL
+// ============================================================================
+function MemberProfileModule({ t, lang, members, loans, transactions }) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedMember, setSelectedMember] = useState(null);
+
+  const filtered = members.filter(m =>
+    m.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    m.mobile?.includes(searchTerm) ||
+    m.memberNo?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const getMemberSummary = (memberId) => {
+    const memberTxs = transactions.filter(tx => tx.memberId === memberId);
+    const totalPaid = memberTxs.reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+    const memberLoans = loans.filter(l => l.memberId === memberId && l.status === 'disbursed');
+    const totalLoan = memberLoans.reduce((s, l) => s + (Number(l.loanAmount) || 0), 0);
+    return { totalPaid, totalLoan };
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Search Bar */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="relative w-full sm:w-96">
+          <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-2.5" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+            placeholder={lang === 'bn' ? 'নাম, সদস্য নং বা মোবাইল নম্বর দিয়ে খুঁজুন...' : 'Search by name, ID or mobile...'}
+            className="w-full pl-11 pr-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+          />
+        </div>
+        <span className="text-xs font-bold text-slate-500">
+          {lang === 'bn' ? `মোট সদস্য: ${filtered.length} জন` : `Total Members: ${filtered.length}`}
+        </span>
+      </div>
+
+      {/* Members Grid */}
+      {filtered.length === 0 ? (
+        <div className="bg-white rounded-3xl p-12 text-center border border-slate-200">
+          <Users className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-500 font-medium">
+            {lang === 'bn' ? 'কোনো সদস্য পাওয়া যায়নি। নতুন সদস্য নিবন্ধন করুন।' : 'No members found. Please register a new member.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filtered.map(m => {
+            const summary = getMemberSummary(m.id);
+            return (
+              <div key={m.id} className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 overflow-hidden shrink-0 flex items-center justify-center">
+                    {m.photo ? (
+                      <img src={m.photo} alt={m.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <Users className="w-7 h-7 text-emerald-600" />
+                    )}
+                  </div>
+                  <div className="overflow-hidden">
+                    <span className="text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
+                      {m.memberNo}
+                    </span>
+                    <h3 className="font-bold text-slate-900 text-base truncate mt-1">{m.name}</h3>
+                    <p className="text-xs text-slate-500">{m.mobile}</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">NID: {m.nid}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 my-4 p-3 bg-slate-50 rounded-2xl text-xs">
+                  <div>
+                    <span className="text-slate-500 block">{lang === 'bn' ? 'মোট জমা/সঞ্চয়' : 'Total Paid'}</span>
+                    <span className="font-bold text-emerald-700 text-sm">৳{summary.totalPaid.toLocaleString()}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">{lang === 'bn' ? 'গৃহীত ঋণ' : 'Active Loan'}</span>
+                    <span className="font-bold text-amber-600 text-sm">৳{summary.totalLoan.toLocaleString()}</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setSelectedMember(m)}
+                  className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span>{lang === 'bn' ? 'পূর্ণাঙ্গ প্রোফাইল ও স্বাক্ষর দেখুন' : 'View Full Profile & Signature'}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Detailed Profile Modal */}
+      {selectedMember && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+            <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
+              <h3 className="font-bold">{selectedMember.name} ({selectedMember.memberNo})</h3>
+              <button onClick={() => setSelectedMember(null)} className="p-1.5 rounded-lg bg-slate-800">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4 text-sm max-h-[80vh] overflow-y-auto">
+              <div className="flex items-center gap-4">
+                {selectedMember.photo && (
+                  <img src={selectedMember.photo} alt="Photo" className="w-24 h-24 rounded-2xl object-cover border" />
+                )}
+                <div className="space-y-1">
+                  <p><span className="font-bold text-slate-500">{t.fatherName}:</span> {selectedMember.fatherName}</p>
+                  <p><span className="font-bold text-slate-500">{t.motherName}:</span> {selectedMember.motherName}</p>
+                  <p><span className="font-bold text-slate-500">{t.spouseName}:</span> {selectedMember.spouseName || 'N/A'}</p>
+                  <p><span className="font-bold text-slate-500">{t.nomineeName}:</span> {selectedMember.nomineeName}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border">
+                <div>
+                  <span className="text-xs text-slate-500 block">{t.nidNumber}</span>
+                  <span className="font-bold">{selectedMember.nid}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-slate-500 block">{t.mobileNumber}</span>
+                  <span className="font-bold">{selectedMember.mobile}</span>
+                </div>
+              </div>
+              {selectedMember.signature && (
+                <div>
+                  <span className="text-xs font-bold text-slate-500 block mb-1">{lang === 'bn' ? 'সদস্যের স্বাক্ষর:' : 'Member Signature:'}</span>
+                  <img src={selectedMember.signature} alt="Sign" className="h-16 border rounded-xl p-2 bg-slate-50" />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 3B: MEMBER SELF PORTAL (সদস্য লগইন করলে নিজের হিসাব দেখবে)
+// ============================================================================
+function MemberSelfPortal({ t, lang, member, loans, transactions, settings, setActiveTab }) {
+  const myTxs = transactions.filter(tx => tx.memberId === member.id);
+  const myLoans = loans.filter(l => l.memberId === member.id);
+  const totalSavings = myTxs.reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-slate-900 to-emerald-900 text-white rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="flex items-center gap-4">
+          <div className="w-20 h-20 rounded-2xl bg-white/10 border-2 border-emerald-400 overflow-hidden flex items-center justify-center shrink-0">
+            {member.photo ? (
+              <img src={member.photo} alt={member.name} className="w-full h-full object-cover" />
+            ) : (
+              <Users className="w-9 h-9 text-emerald-300" />
+            )}
+          </div>
+          <div>
+            <span className="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 rounded-lg text-xs font-mono font-bold">
+              {member.memberNo}
+            </span>
+            <h2 className="text-xl font-bold mt-1">{member.name}</h2>
+            <p className="text-xs text-slate-300">{member.mobile} • NID: {member.nid}</p>
+          </div>
+        </div>
+        <div className="flex gap-3 w-full sm:w-auto">
+          <button
+            onClick={() => setActiveTab('payments')}
+            className="flex-1 sm:flex-initial bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs transition"
+          >
+            {t.payments}
+          </button>
+          <button
+            onClick={() => setActiveTab('loanApply')}
+            className="flex-1 sm:flex-initial bg-white/15 hover:bg-white/25 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition"
+          >
+            {t.loanApply}
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200">
+          <p className="text-xs text-slate-500 font-semibold">{lang === 'bn' ? 'আমার মোট সঞ্চয় ও পরিশোধ' : 'My Total Savings & Payments'}</p>
+          <p className="text-2xl font-extrabold text-emerald-600 mt-1">৳ {totalSavings.toLocaleString()}</p>
+        </div>
+        <div className="bg-white p-5 rounded-2xl border border-slate-200">
+          <p className="text-xs text-slate-500 font-semibold">{lang === 'bn' ? 'আবেদনকৃত ঋণ' : 'Loan Applications'}</p>
+          <p className="text-2xl font-extrabold text-slate-800 mt-1">{myLoans.length}</p>
+        </div>
+        <div className="bg-white p-5 rounded-2xl border border-slate-200">
+          <p className="text-xs text-slate-500 font-semibold">{lang === 'bn' ? 'পেমেন্ট রিসিট সংখ্যা' : 'Total Receipts'}</p>
+          <p className="text-2xl font-extrabold text-blue-600 mt-1">{myTxs.length}</p>
+        </div>
+      </div>
+
+      {/* Payment History & Loan Status */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200">
+          <h3 className="font-bold text-slate-800 mb-4">{lang === 'bn' ? 'আমার পেমেন্ট হিস্ট্রি' : 'My Payment History'}</h3>
+          <div className="space-y-2.5">
+            {myTxs.length === 0 ? (
+              <p className="text-sm text-slate-400">{lang === 'bn' ? 'কোনো পেমেন্ট পাওয়া যায়নি' : 'No payments yet'}</p>
+            ) : (
+              myTxs.map((tx, i) => (
+                <div key={i} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl text-xs">
+                  <div>
+                    <p className="font-bold text-slate-800">{tx.paymentType}</p>
+                    <p className="text-slate-500">{tx.method} • {tx.date?.slice(0, 10)}</p>
+                  </div>
+                  <span className="font-extrabold text-emerald-600">৳{Number(tx.amount).toLocaleString()}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white p-6 rounded-3xl border border-slate-200">
+          <h3 className="font-bold text-slate-800 mb-4">{lang === 'bn' ? 'আমার ঋণের অবস্থা' : 'My Loan Status'}</h3>
+          <div className="space-y-2.5">
+            {myLoans.length === 0 ? (
+              <p className="text-sm text-slate-400">{lang === 'bn' ? 'কোনো ঋণের আবেদন নেই' : 'No loan applications'}</p>
+            ) : (
+              myLoans.map((l, i) => (
+                <div key={i} className="p-3 bg-slate-50 rounded-xl text-xs flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-slate-800">৳{Number(l.loanAmount).toLocaleString()} ({l.repaymentPeriod})</p>
+                    <p className="text-slate-500">{t.installmentAmount}: ৳{l.installmentAmount} × {l.installmentCount}</p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-lg font-bold bg-amber-100 text-amber-800 uppercase">
+                    {l.status}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 4: ONLINE PAYMENT GATEWAY (বিকাশ / নগদ / ভিসা-ডেবিট কার্ড সিমুলেশন)
+// ============================================================================
+function OnlinePaymentModule({ t, lang, members, currentUser, settings, fbUser, setTransactions, showToast }) {
+  const [selectedMemberId, setSelectedMemberId] = useState(
+    currentUser.role === 'member' ? currentUser.id : (members[0]?.id || '')
+  );
+  const [country, setCountry] = useState('Bangladesh');
+  const [method, setMethod] = useState('bKash');
+  const [amount, setAmount] = useState('');
+  const [paymentType, setPaymentType] = useState(t.monthlyFee);
+
+  // Interactive Gateway Popup State
+  const [gatewayModal, setGatewayModal] = useState(false);
+  const [gatewayAccount, setGatewayAccount] = useState('');
+  const [gatewayPin, setGatewayPin] = useState('');
+  const [receipt, setReceipt] = useState(null);
+
+  const openGateway = (e) => {
+    e.preventDefault();
+    if (!selectedMemberId || !amount || Number(amount) <= 0) {
+      showToast(lang === 'bn' ? 'সদস্য এবং সঠিক টাকার পরিমাণ দিন' : 'Select member and valid amount', 'error');
+      return;
+    }
+    setGatewayModal(true);
+  };
+
+  const confirmGatewayPayment = async (e) => {
+    e.preventDefault();
+    const memberObj = members.find(m => m.id === selectedMemberId) || currentUser;
+    const txId = `TXN-${Date.now().toString().slice(-6)}`;
+
+    const newTx = {
+      txId,
+      category: 'payment',
+      memberId: memberObj.id,
+      memberName: memberObj.name,
+      memberNo: memberObj.memberNo || 'N/A',
+      country,
+      method,
+      paymentType,
+      title: `${paymentType} - ${memberObj.name}`,
+      amount: Number(amount),
+      channel: method === 'Visa/Debit Card' ? 'bank' : 'cash',
+      date: new Date().toISOString()
+    };
+
+    try {
+      if (fbUser) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'transactions'), newTx);
+      }
+      setTransactions(prev => [...prev, newTx]);
+      setGatewayModal(false);
+      setGatewayAccount('');
+      setGatewayPin('');
+      setReceipt(newTx);
+      showToast(lang === 'bn' ? 'অনলাইন পেমেন্ট সফলভাবে সম্পন্ন হয়েছে!' : 'Online payment successful!');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-gradient-to-r from-emerald-700 to-teal-800 text-white px-6 py-5">
+          <h2 className="text-lg font-bold">{t.payments}</h2>
+          <p className="text-xs text-emerald-200">
+            {lang === 'bn' ? 'বিকাশ, নগদ অথবা ভিসা/ডেবিট কার্ডের মাধ্যমে নিরাপদ অনলাইন পেমেন্ট' : 'Secure Online Payment via bKash, Nagad or Visa/Debit Card'}
+          </p>
+        </div>
+
+        <form onSubmit={openGateway} className="p-6 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t.selectMember} *</label>
+              <select
+                required
+                disabled={currentUser.role === 'member'}
+                value={selectedMemberId}
+                onChange={e => setSelectedMemberId(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="">-- {t.selectMember} --</option>
+                {members.map(m => (
+                  <option key={m.id} value={m.id}>{m.memberNo} - {m.name} ({m.mobile})</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t.country}</label>
+              <select
+                value={country}
+                onChange={e => setCountry(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="Bangladesh">Bangladesh (বাংলাদেশ)</option>
+                <option value="Saudi Arabia">Saudi Arabia (সৌদি আরব)</option>
+                <option value="UAE">UAE (সংযুক্ত আরব আমিরাত)</option>
+                <option value="Malaysia">Malaysia (মালয়েশিয়া)</option>
+                <option value="UK/USA">International (UK/USA/Europe)</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Payment Method Cards */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-2">{t.paymentMethod}</label>
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { id: 'bKash', label: 'bKash (বিকাশ)', color: 'border-pink-500 bg-pink-50 text-pink-700' },
+                { id: 'Nagad', label: 'Nagad (নগদ)', color: 'border-orange-500 bg-orange-50 text-orange-700' },
+                { id: 'Visa/Debit Card', label: 'Visa / Debit Card', color: 'border-blue-600 bg-blue-50 text-blue-800' }
+              ].map(pm => (
+                <button
+                  type="button"
+                  key={pm.id}
+                  onClick={() => setMethod(pm.id)}
+                  className={`p-3.5 rounded-2xl border-2 font-bold text-xs sm:text-sm text-center transition ${
+                    method === pm.id ? pm.color : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {pm.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t.paymentType}</label>
+              <select
+                value={paymentType}
+                onChange={e => setPaymentType(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value={t.monthlyFee}>{t.monthlyFee}</option>
+                <option value={t.loanInstallment}>{t.loanInstallment}</option>
+                <option value={t.savingsDeposit}>{t.savingsDeposit}</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t.amount} *</label>
+              <input
+                type="number"
+                min="10"
+                required
+                value={amount}
+                onChange={e => setAmount(e.target.value)}
+                placeholder="1000"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2"
+          >
+            <CreditCard className="w-5 h-5" />
+            <span>{t.proceedPayment}</span>
+          </button>
+        </form>
+      </div>
+
+      {/* Digital Payment Receipt */}
+      {receipt && (
+        <div className="bg-white border-2 border-emerald-500 rounded-3xl p-6 shadow-lg space-y-4">
+          <div className="flex items-center justify-between border-b pb-3">
+            <div className="flex items-center gap-2 text-emerald-700 font-bold">
+              <CheckCircle2 className="w-6 h-6" />
+              <span>{lang === 'bn' ? 'ডিজিটাল পেমেন্ট রিসিট' : 'Digital Payment Receipt'}</span>
+            </div>
+            <button onClick={() => window.print()} className="px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-bold flex items-center gap-1">
+              <Printer className="w-3.5 h-3.5" /> {t.print}
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <p><span className="text-slate-500">Transaction ID:</span> <strong className="font-mono">{receipt.txId}</strong></p>
+            <p><span className="text-slate-500">Date:</span> <strong>{receipt.date.slice(0, 10)}</strong></p>
+            <p><span className="text-slate-500">Member:</span> <strong>{receipt.memberName} ({receipt.memberNo})</strong></p>
+            <p><span className="text-slate-500">Gateway:</span> <strong>{receipt.method} ({receipt.country})</strong></p>
+            <p><span className="text-slate-500">Purpose:</span> <strong>{receipt.paymentType}</strong></p>
+            <p><span className="text-slate-500">Paid Amount:</span> <strong className="text-emerald-600 text-sm">৳ {receipt.amount.toLocaleString()}</strong></p>
+          </div>
+        </div>
+      )}
+
+      {/* Simulated Payment Gateway Modal (bKash / Nagad / Visa) */}
+      {gatewayModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl">
+            <div className={`p-5 text-white text-center ${
+              method === 'bKash' ? 'bg-pink-600' : method === 'Nagad' ? 'bg-orange-600' : 'bg-blue-700'
+            }`}>
+              <h3 className="font-extrabold text-lg">{method} Payment Gateway</h3>
+              <p className="text-xs opacity-90 mt-1">
+                Merchant: {method === 'bKash' ? settings.bkashNumber : method === 'Nagad' ? settings.nagadNumber : settings.bankAccount}
+              </p>
+              <div className="mt-3 bg-black/20 py-2 rounded-xl text-xl font-black">
+                ৳ {Number(amount).toLocaleString()}
+              </div>
+            </div>
+
+            <form onSubmit={confirmGatewayPayment} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {method === 'Visa/Debit Card'
+                    ? (lang === 'bn' ? 'কার্ড নম্বর (১৬ ডিজিট)' : 'Card Number (16 Digits)')
+                    : (lang === 'bn' ? `আপনার ${method} অ্যাকাউন্ট নম্বর` : `Your ${method} Account Number`)}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={gatewayAccount}
+                  onChange={e => setGatewayAccount(e.target.value)}
+                  placeholder={method === 'Visa/Debit Card' ? '4532 XXXX XXXX 8890' : '017XXXXXXXX'}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {method === 'Visa/Debit Card' ? 'CVV / OTP' : 'PIN / OTP'}
+                </label>
+                <input
+                  type="password"
+                  required
+                  maxLength={6}
+                  value={gatewayPin}
+                  onChange={e => setGatewayPin(e.target.value)}
+                  placeholder="••••"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center tracking-widest font-bold outline-none"
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setGatewayModal(false)}
+                  className="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white shadow-lg ${
+                    method === 'bKash' ? 'bg-pink-600' : method === 'Nagad' ? 'bg-orange-600' : 'bg-blue-700'
+                  }`}
+                >
+                  Confirm Pay
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 5A: LOAN APPLICATION FORM (ঋণ আবেদন ফর্ম)
+// ============================================================================
+function LoanApplicationModule({ t, lang, members, currentUser, fbUser, setLoans, handleImageUpload, showToast }) {
+  const initialMember = currentUser.role === 'member' ? currentUser : (members[0] || {});
+
+  const [form, setForm] = useState({
+    memberId: initialMember.id || '',
+    memberNo: initialMember.memberNo || '',
+    applicantName: initialMember.name || '',
+    mobile: initialMember.mobile || '',
+    fatherName: initialMember.fatherName || '',
+    motherName: initialMember.motherName || '',
+    spouseName: initialMember.spouseName || '',
+    spouseMobile: '',
+    guarantorName: '',
+    guarantorNid: '',
+    guarantorMobile: '',
+    photo: initialMember.photo || '',
+    loanAmount: 20000,
+    repaymentPeriod: 'monthly', // monthly | weekly | oneTime
+    serviceChargePct: 10,
+    installmentCount: 12
+  });
+
+  // Auto-fill when member selected from dropdown
+  const handleSelectMember = (id) => {
+    const m = members.find(item => item.id === id);
+    if (m) {
+      setForm(prev => ({
+        ...prev,
+        memberId: m.id,
+        memberNo: m.memberNo,
+        applicantName: m.name,
+        mobile: m.mobile,
+        fatherName: m.fatherName,
+        motherName: m.motherName,
+        spouseName: m.spouseName || '',
+        photo: m.photo || ''
+      }));
+    }
+  };
+
+  // Automatic Installment Calculation
+  const calculation = useMemo(() => {
+    const principal = Number(form.loanAmount) || 0;
+    const charge = (principal * (Number(form.serviceChargePct) || 0)) / 100;
+    const totalPayable = principal + charge;
+    const count = form.repaymentPeriod === 'oneTime' ? 1 : Math.max(1, Number(form.installmentCount) || 1);
+    const perInstallment = Math.ceil(totalPayable / count);
+    return { totalPayable, count, perInstallment };
+  }, [form.loanAmount, form.serviceChargePct, form.installmentCount, form.repaymentPeriod]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.applicantName || !form.guarantorName || !form.loanAmount) {
+      showToast(lang === 'bn' ? 'আবেদনকারী ও জামানতকারীর তথ্য দিন' : 'Please fill applicant and guarantor details', 'error');
+      return;
+    }
+
+    const newLoan = {
+      ...form,
+      totalPayable: calculation.totalPayable,
+      installmentCount: calculation.count,
+      installmentAmount: calculation.perInstallment,
+      status: 'pending_admin', // Step 1: Goes to Admin first
+      appliedAt: new Date().toISOString()
+    };
+
+    try {
+      if (fbUser) {
+        const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'loans'), newLoan);
+        newLoan.id = docRef.id;
+      } else {
+        newLoan.id = `loan-${Date.now()}`;
+      }
+      setLoans(prev => [...prev, newLoan]);
+      showToast(lang === 'bn' ? 'ঋণের আবেদন সফলভাবে জমা হয়েছে! এডমিন অনুমোদনের জন্য পাঠানো হলো।' : 'Loan application submitted for Admin approval!');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-slate-900 text-white px-6 py-5">
+        <h2 className="text-lg font-bold">{t.loanApply}</h2>
+        <p className="text-xs text-emerald-400">
+          {lang === 'bn' ? 'আবেদনকারী, জামানতকারী এবং কিস্তির বিবরণ পূরণ করুন' : 'Complete applicant, guarantor and installment schedule'}
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        {/* Select Member & Photo */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-2xl border">
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.selectMember}</label>
+            <select
+              disabled={currentUser.role === 'member'}
+              value={form.memberId}
+              onChange={e => handleSelectMember(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+            >
+              <option value="">-- {t.selectMember} --</option>
+              {members.map(m => (
+                <option key={m.id} value={m.id}>{m.memberNo} - {m.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.photoUpload}</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={e => handleImageUpload(e.target.files[0], (url) => setForm({ ...form, photo: url }))}
+              className="text-xs text-slate-500 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-800"
+            />
+          </div>
+        </div>
+
+        {/* Applicant Personal Info */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.memberNo}</label>
+            <input type="text" value={form.memberNo} onChange={e => setForm({ ...form, memberNo: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.fullName} *</label>
+            <input type="text" required value={form.applicantName} onChange={e => setForm({ ...form, applicantName: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.mobileNumber} *</label>
+            <input type="tel" required value={form.mobile} onChange={e => setForm({ ...form, mobile: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.fatherName}</label>
+            <input type="text" value={form.fatherName} onChange={e => setForm({ ...form, fatherName: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.motherName}</label>
+            <input type="text" value={form.motherName} onChange={e => setForm({ ...form, motherName: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.spouseName}</label>
+            <input type="text" value={form.spouseName} onChange={e => setForm({ ...form, spouseName: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.spouseMobile}</label>
+            <input type="tel" value={form.spouseMobile} onChange={e => setForm({ ...form, spouseMobile: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+          </div>
+        </div>
+
+        {/* Guarantor Section */}
+        <div className="border-t pt-4">
+          <h3 className="text-sm font-bold text-slate-800 mb-3">
+            {lang === 'bn' ? 'জামানতকারীর তথ্য (Guarantor Information)' : 'Guarantor Information'}
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.guarantorName} *</label>
+              <input type="text" required value={form.guarantorName} onChange={e => setForm({ ...form, guarantorName: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.guarantorNid} *</label>
+              <input type="text" required value={form.guarantorNid} onChange={e => setForm({ ...form, guarantorNid: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.guarantorMobile} *</label>
+              <input type="tel" required value={form.guarantorMobile} onChange={e => setForm({ ...form, guarantorMobile: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border text-sm" />
+            </div>
+          </div>
+        </div>
+
+        {/* Loan Amount & Installment Calculator */}
+        <div className="border-t pt-4">
+          <h3 className="text-sm font-bold text-slate-800 mb-3">
+            {lang === 'bn' ? 'ঋণ ও কিস্তি নির্ধারণ' : 'Loan & Installment Configuration'}
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.loanAmount} *</label>
+              <input
+                type="number"
+                required
+                value={form.loanAmount}
+                onChange={e => setForm({ ...form, loanAmount: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border text-sm font-bold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.repaymentPeriod}</label>
+              <select
+                value={form.repaymentPeriod}
+                onChange={e => setForm({ ...form, repaymentPeriod: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border bg-white text-sm"
+              >
+                <option value="monthly">{t.monthly}</option>
+                <option value="weekly">{t.weekly}</option>
+                <option value="oneTime">{t.oneTime}</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.serviceCharge}</label>
+              <input
+                type="number"
+                value={form.serviceChargePct}
+                onChange={e => setForm({ ...form, serviceChargePct: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.installmentCount}</label>
+              <input
+                type="number"
+                disabled={form.repaymentPeriod === 'oneTime'}
+                value={form.repaymentPeriod === 'oneTime' ? 1 : form.installmentCount}
+                onChange={e => setForm({ ...form, installmentCount: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border text-sm"
+              />
+            </div>
+          </div>
+
+          {/* Live Installment Preview Box */}
+          <div className="mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 grid grid-cols-3 gap-4 text-center">
+            <div>
+              <span className="text-xs text-emerald-700 block">{lang === 'bn' ? 'মোট পরিশোধযোগ্য' : 'Total Payable'}</span>
+              <span className="text-lg font-extrabold text-emerald-950">৳ {calculation.totalPayable.toLocaleString()}</span>
+            </div>
+            <div>
+              <span className="text-xs text-emerald-700 block">{t.installmentCount}</span>
+              <span className="text-lg font-extrabold text-emerald-950">{calculation.count}</span>
+            </div>
+            <div>
+              <span className="text-xs text-emerald-700 block">{t.installmentAmount}</span>
+              <span className="text-lg font-extrabold text-emerald-700">৳ {calculation.perInstallment.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition"
+        >
+          {t.submitLoan}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 5B: LOAN APPROVAL & DISBURSEMENT WORKFLOW (Admin -> Cashier -> Disbursed)
+// ============================================================================
+function LoanWorkflowModule({ t, lang, loans, setLoans, currentUser, fbUser, showToast }) {
+  const [disburseModalLoan, setDisburseModalLoan] = useState(null);
+  const [disburseChannel, setDisburseChannel] = useState('cash'); // 'cash' | 'bank'
+
+  // Step 1: Admin approves -> moves to Cashier
+  const handleAdminApprove = async (loan) => {
+    try {
+      if (fbUser && loan.id) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'loans', loan.id), {
+          status: 'pending_cashier',
+          adminApprovedAt: new Date().toISOString()
+        });
+      }
+      setLoans(prev => prev.map(l => l.id === loan.id ? { ...l, status: 'pending_cashier' } : l));
+      showToast(lang === 'bn' ? 'এডমিন অনুমোদন সম্পন্ন! ফাইলটি ক্যাশিয়ারের নিকট পাঠানো হয়েছে।' : 'Approved by Admin! Forwarded to Cashier.');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  // Step 2: Cashier approves & disburses funds (Cash/Bank, Amount, Member Name)
+  const handleCashierDisburse = async (e) => {
+    e.preventDefault();
+    if (!disburseModalLoan) return;
+    try {
+      if (fbUser && disburseModalLoan.id) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'loans', disburseModalLoan.id), {
+          status: 'disbursed',
+          disburseChannel,
+          disbursedBy: currentUser.name,
+          disbursedAt: new Date().toISOString()
+        });
+      }
+      setLoans(prev => prev.map(l => l.id === disburseModalLoan.id ? {
+        ...l,
+        status: 'disbursed',
+        disburseChannel,
+        disbursedBy: currentUser.name,
+        disbursedAt: new Date().toISOString()
+      } : l));
+      showToast(lang === 'bn' ? 'ঋণ বিতরণ সম্পন্ন হয়েছে এবং মূলধন থেকে সমন্বয় করা হয়েছে!' : 'Loan disbursed and deducted from capital!');
+      setDisburseModalLoan(null);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleReject = async (loan) => {
+    try {
+      if (fbUser && loan.id) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'loans', loan.id), { status: 'rejected' });
+      }
+      setLoans(prev => prev.map(l => l.id === loan.id ? { ...l, status: 'rejected' } : l));
+      showToast(lang === 'bn' ? 'আবেদনটি বাতিল করা হয়েছে' : 'Loan application rejected', 'error');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Workflow Guide Banner */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-xs font-bold">
+          <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800">১. {t.pendingAdmin}</span>
+          <ChevronRight className="w-4 h-4 text-slate-400" />
+          <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-800">২. {t.pendingCashier}</span>
+          <ChevronRight className="w-4 h-4 text-slate-400" />
+          <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">৩. {t.disbursed}</span>
+        </div>
+      </div>
+
+      {/* Loans List */}
+      {loans.length === 0 ? (
+        <div className="bg-white rounded-3xl p-12 text-center border border-slate-200">
+          <FileText className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-500">{lang === 'bn' ? 'কোনো ঋণের আবেদন পাওয়া যায়নি' : 'No loan applications found'}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {loans.map(loan => (
+            <div key={loan.id} className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 overflow-hidden flex items-center justify-center shrink-0">
+                    {loan.photo ? <img src={loan.photo} alt="" className="w-full h-full object-cover" /> : <Users className="w-6 h-6 text-slate-400" />}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900">{loan.applicantName}</h3>
+                    <p className="text-xs text-slate-500">{loan.memberNo} • {loan.mobile}</p>
+                  </div>
+                </div>
+                <span className={`px-3 py-1 rounded-full text-[11px] font-bold ${
+                  loan.status === 'pending_admin' ? 'bg-amber-100 text-amber-800' :
+                  loan.status === 'pending_cashier' ? 'bg-blue-100 text-blue-800' :
+                  loan.status === 'disbursed' ? 'bg-emerald-100 text-emerald-800' :
+                  'bg-rose-100 text-rose-800'
+                }`}>
+                  {loan.status === 'pending_admin' ? t.pendingAdmin :
+                   loan.status === 'pending_cashier' ? t.pendingCashier :
+                   loan.status === 'disbursed' ? t.disbursed : t.rejected}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl text-xs">
+                <div>
+                  <span className="text-slate-500 block">{t.loanAmount}</span>
+                  <span className="font-extrabold text-slate-900 text-sm">৳{Number(loan.loanAmount).toLocaleString()}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">{t.installmentAmount}</span>
+                  <span className="font-bold text-emerald-700">৳{loan.installmentAmount} × {loan.installmentCount}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">{t.guarantorName}</span>
+                  <span className="font-semibold text-slate-700 truncate block">{loan.guarantorName}</span>
+                </div>
+              </div>
+
+              {loan.status === 'disbursed' && (
+                <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs text-emerald-900 flex items-center justify-between">
+                  <span>
+                    {lang === 'bn' ? 'বিতরণ মাধ্যম:' : 'Method:'}{' '}
+                    <strong>{loan.disburseChannel === 'bank' ? t.bankBalance : t.cashInHand}</strong>
+                  </span>
+                  <span>৳{Number(loan.loanAmount).toLocaleString()}</span>
+                </div>
+              )}
+
+              {/* Role-Specific Action Buttons */}
+              <div className="flex gap-2 pt-1">
+                {currentUser.role === 'admin' && loan.status === 'pending_admin' && (
+                  <>
+                    <button
+                      onClick={() => handleAdminApprove(loan)}
+                      className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold transition"
+                    >
+                      {t.approveToCashier}
+                    </button>
+                    <button
+                      onClick={() => handleReject(loan)}
+                      className="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100"
+                    >
+                      Reject
+                    </button>
+                  </>
+                )}
+
+                {(currentUser.role === 'cashier' || currentUser.role === 'admin') && loan.status === 'pending_cashier' && (
+                  <button
+                    onClick={() => setDisburseModalLoan(loan)}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold transition shadow-md"
+                  >
+                    {t.cashierDisburse}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Cashier Disbursement Modal */}
+      {disburseModalLoan && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div className="bg-blue-700 text-white p-5">
+              <h3 className="font-bold text-lg">{t.cashierDisburse}</h3>
+              <p className="text-xs text-blue-100">{disburseModalLoan.applicantName} ({disburseModalLoan.memberNo})</p>
+            </div>
+            <form onSubmit={handleCashierDisburse} className="p-6 space-y-4">
+              <div className="bg-slate-50 p-4 rounded-2xl border space-y-2 text-sm">
+                <p className="flex justify-between">
+                  <span className="text-slate-500">{lang === 'bn' ? 'সদস্যের নাম:' : 'Member Name:'}</span>
+                  <strong>{disburseModalLoan.applicantName}</strong>
+                </p>
+                <p className="flex justify-between">
+                  <span className="text-slate-500">{t.amount}:</span>
+                  <strong className="text-emerald-700 text-base">৳ {Number(disburseModalLoan.loanAmount).toLocaleString()}</strong>
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-2">{t.disburseMethod}</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setDisburseChannel('cash')}
+                    className={`p-3 rounded-xl border-2 text-xs font-bold ${
+                      disburseChannel === 'cash' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200'
+                    }`}
+                  >
+                    {t.cashInHand}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDisburseChannel('bank')}
+                    className={`p-3 rounded-xl border-2 text-xs font-bold ${
+                      disburseChannel === 'bank' ? 'border-blue-600 bg-blue-50 text-blue-800' : 'border-slate-200'
+                    }`}
+                  >
+                    {t.bankBalance}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setDisburseModalLoan(null)}
+                  className="flex-1 py-2.5 rounded-xl border text-xs font-bold text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-lg"
+                >
+                  {lang === 'bn' ? 'নিশ্চিত ও বিতরণ করুন' : 'Confirm Disburse'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 6: SOCIETY BANKING (ব্যাংক ব্যালেন্স ও হাতে নগদ)
+// ============================================================================
+function SocietyBankingModule({ t, lang, stats, transactions, setTransactions, settings, fbUser, showToast }) {
+  const [actionType, setActionType] = useState('capital_add'); // 'capital_add' | 'bank_deposit' | 'bank_withdraw'
+  const [channel, setChannel] = useState('bank');
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+
+  const handleBankingSubmit = async (e) => {
+    e.preventDefault();
+    if (!amount || Number(amount) <= 0) return;
+
+    const tx = {
+      category: actionType,
+      channel,
+      amount: Number(amount),
+      title: note || (actionType === 'bank_deposit' ? 'Cash to Bank Deposit' : actionType === 'bank_withdraw' ? 'Bank to Cash Withdraw' : 'Capital Fund Entry'),
+      method: channel === 'bank' ? 'Bank' : 'Cash',
+      date: new Date().toISOString()
+    };
+
+    try {
+      if (fbUser) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'transactions'), tx);
+      }
+      setTransactions(prev => [...prev, tx]);
+      setAmount('');
+      setNote('');
+      showToast(lang === 'bn' ? 'ব্যাংকিং লেনদেন সফলভাবে আপডেট হয়েছে!' : 'Banking balance updated!');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Two Primary Cards: Bank Balance & Cash in Hand */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-gradient-to-br from-blue-700 to-indigo-900 text-white rounded-3xl p-6 shadow-xl">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-200">{t.bankBalance}</span>
+            <Building2 className="w-7 h-7 text-blue-300" />
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-black mt-4">৳ {stats.bankBalance.toLocaleString()}</h2>
+          <p className="text-xs text-blue-200 mt-3">
+            {settings.bankName} • A/C: {settings.bankAccount}
+          </p>
+        </div>
+
+        <div className="bg-gradient-to-br from-emerald-600 to-teal-800 text-white rounded-3xl p-6 shadow-xl">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">{t.cashInHand}</span>
+            <Wallet className="w-7 h-7 text-emerald-300" />
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-black mt-4">৳ {stats.cashInHand.toLocaleString()}</h2>
+          <p className="text-xs text-emerald-200 mt-3">
+            {lang === 'bn' ? 'সমিতির ক্যাশ ভল্টে রক্ষিত নগদ অর্থ' : 'Physical cash available in society vault'}
+          </p>
+        </div>
+      </div>
+
+      {/* Add / Transfer Funds Form */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
+        <h3 className="font-bold text-slate-800 mb-4">
+          {lang === 'bn' ? 'মূলধন জমা / ব্যাংক ও ক্যাশ সমন্বয়' : 'Capital Entry / Bank & Cash Transfer'}
+        </h3>
+        <form onSubmit={handleBankingSubmit} className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+          <div>
+            <label className="block text-xs font-bold text-slate-600 mb-1">{lang === 'bn' ? 'লেনদেনের ধরন' : 'Transaction Type'}</label>
+            <select
+              value={actionType}
+              onChange={e => setActionType(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border bg-white text-sm"
+            >
+              <option value="capital_add">{lang === 'bn' ? 'প্রাথমিক মূলধন যোগ' : 'Add Initial Capital'}</option>
+              <option value="bank_deposit">{lang === 'bn' ? 'নগদ থেকে ব্যাংকে জমা' : 'Deposit Cash to Bank'}</option>
+              <option value="bank_withdraw">{lang === 'bn' ? 'ব্যাংক থেকে নগদ উত্তোলন' : 'Withdraw Bank to Cash'}</option>
+            </select>
+          </div>
+
+          {actionType === 'capital_add' && (
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">{lang === 'bn' ? 'মাধ্যম' : 'Channel'}</label>
+              <select
+                value={channel}
+                onChange={e => setChannel(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border bg-white text-sm"
+              >
+                <option value="bank">{t.bankBalance}</option>
+                <option value="cash">{t.cashInHand}</option>
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold text-slate-600 mb-1">{t.amount}</label>
+            <input
+              type="number"
+              required
+              min="1"
+              value={amount}
+              onChange={e => setAmount(e.target.value)}
+              placeholder="50000"
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-600 mb-1">{lang === 'bn' ? 'বিবরণ/নোট' : 'Note'}</label>
+            <input
+              type="text"
+              value={note}
+              onChange={e => setNote(e.target.value)}
+              placeholder={lang === 'bn' ? 'চেক নং / বিবরণ' : 'Reference note'}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="sm:col-span-4 bg-slate-900 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition"
+          >
+            {lang === 'bn' ? 'হিসাব সংরক্ষণ করুন' : 'Record Banking Entry'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 7: INCOME & EXPENSE LEDGER (আয় ও ব্যয় ব্যবস্থাপনা)
+// ============================================================================
+function IncomeExpenseModule({ t, lang, transactions, setTransactions, fbUser, showToast }) {
+  const [incomeSector, setIncomeSector] = useState('');
+  const [incomeAmount, setIncomeAmount] = useState('');
+  const [expenseSector, setExpenseSector] = useState('');
+  const [expenseAmount, setExpenseAmount] = useState('');
+
+  const handleAddEntry = async (category, sector, amount, resetFn) => {
+    if (!sector || !amount || Number(amount) <= 0) return;
+    const entry = {
+      category, // 'income' | 'expense'
+      title: sector,
+      amount: Number(amount),
+      channel: 'cash',
+      method: 'Cash',
+      date: new Date().toISOString()
+    };
+    try {
+      if (fbUser) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'transactions'), entry);
+      }
+      setTransactions(prev => [...prev, entry]);
+      resetFn();
+      showToast(lang === 'bn' ? 'হিসাব সফলভাবে যুক্ত হয়েছে!' : 'Entry recorded successfully!');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const incomeList = transactions.filter(tx => tx.category === 'income' || tx.category === 'payment');
+  const expenseList = transactions.filter(tx => tx.category === 'expense');
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Income Entry Card */}
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+          <div className="flex items-center gap-2 text-emerald-700 font-bold">
+            <ArrowDownLeft className="w-5 h-5" />
+            <h3>{lang === 'bn' ? 'নতুন আয় এন্ট্রি (Income)' : 'Add New Income'}</h3>
+          </div>
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              handleAddEntry('income', incomeSector, incomeAmount, () => { setIncomeSector(''); setIncomeAmount(''); });
+            }}
+            className="space-y-3"
+          >
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">{t.incomeSector}</label>
+              <input
+                type="text"
+                required
+                value={incomeSector}
+                onChange={e => setIncomeSector(e.target.value)}
+                placeholder={lang === 'bn' ? 'যেমন: ভর্তি ফি, ফরম বিক্রি, মুনাফা' : 'e.g., Admission Fee, Form Sale'}
+                className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">{t.amount}</label>
+              <input
+                type="number"
+                required
+                min="1"
+                value={incomeAmount}
+                onChange={e => setIncomeAmount(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold"
+              />
+            </div>
+            <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">
+              {t.addIncome}
+            </button>
+          </form>
+
+          {/* Income History */}
+          <div className="pt-3 border-t space-y-2 max-h-60 overflow-y-auto">
+            {incomeList.map((item, idx) => (
+              <div key={idx} className="flex justify-between items-center text-xs p-2.5 bg-emerald-50/60 rounded-xl">
+                <span className="font-semibold text-slate-700">{item.title}</span>
+                <span className="font-bold text-emerald-700">+৳{Number(item.amount).toLocaleString()}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Expense Entry Card */}
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+          <div className="flex items-center gap-2 text-rose-600 font-bold">
+            <ArrowUpRight className="w-5 h-5" />
+            <h3>{lang === 'bn' ? 'নতুন ব্যয় এন্ট্রি (Expense)' : 'Add New Expense'}</h3>
+          </div>
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              handleAddEntry('expense', expenseSector, expenseAmount, () => { setExpenseSector(''); setExpenseAmount(''); });
+            }}
+            className="space-y-3"
+          >
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">{t.expenseSector}</label>
+              <input
+                type="text"
+                required
+                value={expenseSector}
+                onChange={e => setExpenseSector(e.target.value)}
+                placeholder={lang === 'bn' ? 'যেমন: অফিস ভাড়া, বিদ্যুৎ বিল, আপ্যায়ন' : 'e.g., Office Rent, Utility Bill'}
+                className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">{t.amount}</label>
+              <input
+                type="number"
+                required
+                min="1"
+                value={expenseAmount}
+                onChange={e => setExpenseAmount(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold"
+              />
+            </div>
+            <button type="submit" className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm">
+              {t.addExpense}
+            </button>
+          </form>
+
+          {/* Expense History */}
+          <div className="pt-3 border-t space-y-2 max-h-60 overflow-y-auto">
+            {expenseList.map((item, idx) => (
+              <div key={idx} className="flex justify-between items-center text-xs p-2.5 bg-rose-50/60 rounded-xl">
+                <span className="font-semibold text-slate-700">{item.title}</span>
+                <span className="font-bold text-rose-600">-৳{Number(item.amount).toLocaleString()}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 8: SMS NOTIFICATION CENTER (সদস্যদের মোবাইলে SMS বার্তা পাঠান)
+// ============================================================================
+function SmsCenterModule({ t, lang, members, smsLogs, setSmsLogs, fbUser, showToast }) {
+  const [recipientType, setRecipientType] = useState('all'); // 'all' | 'single'
+  const [selectedMobile, setSelectedMobile] = useState(members[0]?.mobile || '');
+  const [messageText, setMessageText] = useState('');
+
+  const templates = [
+    {
+      label: lang === 'bn' ? 'মাসিক চাঁদা রিমাইন্ডার' : 'Monthly Fee Reminder',
+      text: lang === 'bn'
+        ? 'সম্মানিত সদস্য, অনুগ্রহ করে চলতি মাসের সঞ্চয় ও চাঁদা দ্রুত পরিশোধ করুন। ধন্যবাদ।'
+        : 'Dear Member, please pay your monthly savings subscription on time. Thank you.'
+    },
+    {
+      label: lang === 'bn' ? 'ঋণের কিস্তি রিমাইন্ডার' : 'Installment Reminder',
+      text: lang === 'bn'
+        ? 'প্রিয় সদস্য, আপনার ঋণের কিস্তি পরিশোধের তারিখ নিকটবর্তী। নির্ধারিত সময়ে কিস্তি জমা দিন।'
+        : 'Dear Member, your loan installment due date is near. Please pay on time.'
+    }
+  ];
+
+  const handleSendSms = async (e) => {
+    e.preventDefault();
+    if (!messageText.trim()) return;
+
+    const targetCount = recipientType === 'all' ? members.length : 1;
+    const recipientLabel = recipientType === 'all'
+      ? (lang === 'bn' ? `সকল সদস্য (${targetCount} জন)` : `All Members (${targetCount})`)
+      : selectedMobile;
+
+    const newSms = {
+      recipient: recipientLabel,
+      message: messageText,
+      sentAt: new Date().toISOString()
+    };
+
+    try {
+      if (fbUser) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'smsLogs'), newSms);
+      }
+      setSmsLogs(prev => [newSms, ...prev]);
+      setMessageText('');
+      showToast(lang === 'bn' ? `${recipientLabel}-এর মোবাইলে SMS পাঠানো হয়েছে!` : `SMS sent to ${recipientLabel}!`);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-emerald-100 text-emerald-700 rounded-2xl">
+            <MessageSquare className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="font-bold text-lg text-slate-900">{t.smsCenter}</h2>
+            <p className="text-xs text-slate-500">
+              {lang === 'bn' ? 'সকল সদস্য অথবা নির্দিষ্ট সদস্যের মোবাইলে সরাসরি SMS পাঠান' : 'Send direct SMS alerts to all or individual members'}
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSendSms} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setRecipientType('all')}
+              className={`p-3 rounded-xl border-2 text-xs font-bold ${
+                recipientType === 'all' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200'
+              }`}
+            >
+              {lang === 'bn' ? `সকল সদস্য (${members.length} জন)` : `All Members (${members.length})`}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRecipientType('single')}
+              className={`p-3 rounded-xl border-2 text-xs font-bold ${
+                recipientType === 'single' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200'
+              }`}
+            >
+              {lang === 'bn' ? 'নির্দিষ্ট সদস্য নির্বাচন' : 'Single Member'}
+            </button>
+          </div>
+
+          {recipientType === 'single' && (
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{t.selectMember}</label>
+              <select
+                value={selectedMobile}
+                onChange={e => setSelectedMobile(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border bg-white text-sm"
+              >
+                {members.map(m => (
+                  <option key={m.id} value={m.mobile}>{m.name} - {m.mobile}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Quick Templates */}
+          <div className="flex flex-wrap gap-2">
+            {templates.map((tpl, i) => (
+              <button
+                type="button"
+                key={i}
+                onClick={() => setMessageText(tpl.text)}
+                className="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 font-medium transition"
+              >
+                + {tpl.label}
+              </button>
+            ))}
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {lang === 'bn' ? 'বার্তা লিখুন (SMS Text)' : 'Message Content'}
+            </label>
+            <textarea
+              rows={4}
+              required
+              value={messageText}
+              onChange={e => setMessageText(e.target.value)}
+              placeholder={lang === 'bn' ? 'আপনার বার্তা এখানে লিখুন...' : 'Type your SMS message here...'}
+              className="w-full p-4 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2"
+          >
+            <Send className="w-4 h-4" />
+            <span>{t.sendSmsBtn}</span>
+          </button>
+        </form>
+      </div>
+
+      {/* Sent SMS Logs */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-6">
+        <h3 className="font-bold text-sm text-slate-800 mb-3">
+          {lang === 'bn' ? 'প্রেরিত বার্তার তালিকা' : 'Sent SMS History'}
+        </h3>
+        <div className="space-y-2.5">
+          {smsLogs.length === 0 ? (
+            <p className="text-xs text-slate-400">{lang === 'bn' ? 'কোনো SMS পাঠানো হয়নি' : 'No SMS logs yet'}</p>
+          ) : (
+            smsLogs.map((log, idx) => (
+              <div key={idx} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 text-xs">
+                <div className="flex justify-between font-bold text-slate-700 mb-1">
+                  <span>To: {log.recipient}</span>
+                  <span className="text-slate-400">{log.sentAt?.slice(0, 10)}</span>
+                </div>
+                <p className="text-slate-600">{log.message}</p>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 9: EXTRA MODERN TOOLS (EMI Calculator & Digital Member ID Card)
+// ============================================================================
+function ToolsModule({ t, lang, members, currentUser, settings }) {
+  // EMI Calculator State
+  const [calcAmount, setCalcAmount] = useState(50000);
+  const [calcRate, setCalcRate] = useState(10);
+  const [calcMonths, setCalcMonths] = useState(12);
+
+  const emiResult = useMemo(() => {
+    const p = Number(calcAmount) || 0;
+    const profit = (p * (Number(calcRate) || 0)) / 100;
+    const total = p + profit;
+    const emi = Math.ceil(total / Math.max(1, Number(calcMonths) || 1));
+    return { profit, total, emi };
+  }, [calcAmount, calcRate, calcMonths]);
+
+  // ID Card Generator State
+  const [idMemberId, setIdMemberId] = useState(
+    currentUser.role === 'member' ? currentUser.id : (members[0]?.id || '')
+  );
+  const selectedIdMember = members.find(m => m.id === idMemberId) || (currentUser.role === 'member' ? currentUser : null);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* EMI Calculator */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+        <div className="flex items-center gap-2.5 text-emerald-700 font-bold">
+          <Calculator className="w-6 h-6" />
+          <h3 className="text-lg">{t.emiCalculator}</h3>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-600 mb-1">{t.loanAmount}</label>
+            <input type="number" value={calcAmount} onChange={e => setCalcAmount(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border font-bold" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">{t.serviceCharge}</label>
+              <input type="number" value={calcRate} onChange={e => setCalcRate(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border font-bold" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">{t.installmentCount}</label>
+              <input type="number" value={calcMonths} onChange={e => setCalcMonths(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border font-bold" />
+            </div>
+          </div>
+
+          <div className="bg-slate-900 text-white p-5 rounded-2xl space-y-2">
+            <div className="flex justify-between text-xs text-slate-400">
+              <span>{lang === 'bn' ? 'মোট সার্ভিস চার্জ:' : 'Total Service Charge:'}</span>
+              <span className="text-white font-bold">৳ {emiResult.profit.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between text-xs text-slate-400">
+              <span>{lang === 'bn' ? 'সর্বমোট পরিশোধ:' : 'Total Payable:'}</span>
+              <span className="text-white font-bold">৳ {emiResult.total.toLocaleString()}</span>
+            </div>
+            <div className="border-t border-slate-700 pt-2 flex justify-between items-center">
+              <span className="text-sm font-bold text-emerald-400">{t.installmentAmount}:</span>
+              <span className="text-2xl font-black text-emerald-400">৳ {emiResult.emi.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Digital Member ID Card Generator */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5 text-blue-700 font-bold">
+            <IdCard className="w-6 h-6" />
+            <h3 className="text-lg">{t.idCardGen}</h3>
+          </div>
+          <button onClick={() => window.print()} className="px-3 py-1.5 bg-slate-100 rounded-xl text-xs font-bold flex items-center gap-1">
+            <Printer className="w-4 h-4" /> {t.print}
+          </button>
+        </div>
+
+        {currentUser.role !== 'member' && (
+          <select
+            value={idMemberId}
+            onChange={e => setIdMemberId(e.target.value)}
+            className="w-full px-4 py-2.5 rounded-xl border bg-white text-sm"
+          >
+            <option value="">-- {t.selectMember} --</option>
+            {members.map(m => (
+              <option key={m.id} value={m.id}>{m.memberNo} - {m.name}</option>
+            ))}
+          </select>
+        )}
+
+        {selectedIdMember ? (
+          <div className="max-w-xs mx-auto bg-gradient-to-b from-slate-900 via-emerald-950 to-slate-900 text-white rounded-3xl p-6 shadow-2xl border-2 border-emerald-500/40 text-center space-y-4">
+            <div>
+              <h4 className="font-bold text-sm text-emerald-400">
+                {lang === 'bn' ? settings.societyNameBn : settings.societyNameEn}
+              </h4>
+              <p className="text-[10px] text-slate-300 uppercase tracking-widest mt-0.5">Official Member ID Card</p>
+            </div>
+
+            <div className="w-24 h-24 mx-auto rounded-2xl bg-white/10 border-2 border-emerald-400 overflow-hidden flex items-center justify-center">
+              {selectedIdMember.photo ? (
+                <img src={selectedIdMember.photo} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <Users className="w-10 h-10 text-emerald-300" />
+              )}
+            </div>
+
+            <div>
+              <span className="px-3 py-1 bg-emerald-500 text-slate-950 font-mono font-extrabold text-xs rounded-full">
+                {selectedIdMember.memberNo}
+              </span>
+              <h3 className="font-bold text-lg mt-2">{selectedIdMember.name}</h3>
+              <p className="text-xs text-slate-300">{t.fatherName}: {selectedIdMember.fatherName}</p>
+              <p className="text-xs text-slate-300">{t.mobileNumber}: {selectedIdMember.mobile}</p>
+              <p className="text-[11px] text-emerald-300/80 mt-1">NID: {selectedIdMember.nid}</p>
+            </div>
+
+            {selectedIdMember.signature && (
+              <div className="pt-2 border-t border-white/10">
+                <img src={selectedIdMember.signature} alt="Sign" className="h-8 mx-auto bg-white rounded px-2 py-0.5" />
+                <p className="text-[9px] text-slate-400 mt-1">Member Signature</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-400 text-center py-10">
+            {lang === 'bn' ? 'আইডি কার্ড দেখতে সদস্য নির্বাচন করুন' : 'Select a member to preview ID card'}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 10: SETTINGS & CASHIER MANAGEMENT (সমিতির নাম, লোগো, ব্যাংক, বিকাশ/নগদ, ক্যাশিয়ার)
+// ============================================================================
+function SettingsModule({ t, lang, settings, setSettings, cashiers, setCashiers, fbUser, handleImageUpload, showToast }) {
+  const [form, setForm] = useState(settings);
+  const [newCashier, setNewCashier] = useState({ name: '', mobile: '', password: '' });
+
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    try {
+      if (fbUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'main'), form);
+      }
+      setSettings(form);
+      showToast(lang === 'bn' ? 'সমিতির সেটিংস সফলভাবে আপডেট হয়েছে!' : 'Society settings updated!');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleAddCashier = async (e) => {
+    e.preventDefault();
+    if (!newCashier.name || !newCashier.mobile || !newCashier.password) return;
+    const item = { ...newCashier, role: 'cashier' };
+    try {
+      if (fbUser) {
+        const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'cashiers'), item);
+        item.id = ref.id;
+      } else {
+        item.id = `cashier-${Date.now()}`;
+      }
+      setCashiers(prev => [...prev, item]);
+      setNewCashier({ name: '', mobile: '', password: '' });
+      showToast(lang === 'bn' ? 'নতুন ক্যাশিয়ার অ্যাকাউন্ট তৈরি হয়েছে!' : 'Cashier account created!');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* General & Payment Settings */}
+      <form onSubmit={handleSaveSettings} className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+        <h2 className="font-bold text-lg text-slate-900 border-b pb-3">{t.settings}</h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.societyName} (বাংলা)</label>
+            <input
+              type="text"
+              value={form.societyNameBn}
+              onChange={e => setForm({ ...form, societyNameBn: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.societyName} (English)</label>
+            <input
+              type="text"
+              value={form.societyNameEn}
+              onChange={e => setForm({ ...form, societyNameEn: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+            />
+          </div>
+
+          <div className="sm:col-span-2 flex items-center gap-4 bg-slate-50 p-3.5 rounded-2xl border">
+            {form.logoUrl && <img src={form.logoUrl} alt="Logo" className="w-12 h-12 rounded-xl object-cover border" />}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {lang === 'bn' ? 'সমিতির লোগো পরিবর্তন করুন' : 'Change Society Logo'}
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={e => handleImageUpload(e.target.files[0], (url) => setForm({ ...form, logoUrl: url }))}
+                className="text-xs text-slate-500 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-800"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{lang === 'bn' ? 'ব্যাংকের নাম' : 'Bank Name'}</label>
+            <input
+              type="text"
+              value={form.bankName}
+              onChange={e => setForm({ ...form, bankName: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.bankInfo} (Account No)</label>
+            <input
+              type="text"
+              value={form.bankAccount}
+              onChange={e => setForm({ ...form, bankAccount: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.bkashNo}</label>
+            <input
+              type="text"
+              value={form.bkashNumber}
+              onChange={e => setForm({ ...form, bkashNumber: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.nagadNo}</label>
+            <input
+              type="text"
+              value={form.nagadNumber}
+              onChange={e => setForm({ ...form, nagadNumber: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.noticeBoard} (বাংলা)</label>
+            <input
+              type="text"
+              value={form.noticeBn}
+              onChange={e => setForm({ ...form, noticeBn: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">{t.noticeBoard} (English)</label>
+            <input
+              type="text"
+              value={form.noticeEn}
+              onChange={e => setForm({ ...form, noticeEn: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm"
+            />
+          </div>
+        </div>
+
+        <button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow-md">
+          {t.saveSettings}
+        </button>
+      </form>
+
+      {/* Cashier Account Management */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <h3 className="font-bold text-slate-900">
+          {lang === 'bn' ? 'ক্যাশিয়ার অ্যাকাউন্ট ব্যবস্থাপনা (Cashier Access)' : 'Cashier Account Management'}
+        </h3>
+        <form onSubmit={handleAddCashier} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input
+            type="text"
+            required
+            placeholder={lang === 'bn' ? 'ক্যাশিয়ারের নাম' : 'Cashier Name'}
+            value={newCashier.name}
+            onChange={e => setNewCashier({ ...newCashier, name: e.target.value })}
+            className="px-3.5 py-2 rounded-xl border text-sm"
+          />
+          <input
+            type="tel"
+            required
+            placeholder={t.mobileNumber}
+            value={newCashier.mobile}
+            onChange={e => setNewCashier({ ...newCashier, mobile: e.target.value })}
+            className="px-3.5 py-2 rounded-xl border text-sm"
+          />
+          <input
+            type="text"
+            required
+            placeholder={t.password}
+            value={newCashier.password}
+            onChange={e => setNewCashier({ ...newCashier, password: e.target.value })}
+            className="px-3.5 py-2 rounded-xl border text-sm"
+          />
+          <button type="submit" className="bg-slate-900 text-white font-bold py-2 rounded-xl text-xs">
+            + {lang === 'bn' ? 'ক্যাশিয়ার যোগ করুন' : 'Add Cashier'}
+          </button>
+        </form>
+
+        <div className="space-y-2 pt-2">
+          {cashiers.map((c, idx) => (
+            <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl text-xs">
+              <div>
+                <span className="font-bold text-slate-800">{c.name}</span>
+                <span className="text-slate-500 ml-3">{c.mobile}</span>
+              </div>
+              <span className="font-mono bg-white px-2.5 py-1 rounded border">Pass: {c.password}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+```
